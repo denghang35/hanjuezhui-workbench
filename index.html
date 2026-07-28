@@ -2,275 +2,488 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#9575cd">
 <title>大白工作台 · 瀚爵士西餐厅</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%239575cd'/%3E%3Ctext y='.9em' font-size='75' x='50%' text-anchor='middle'%3E🤍%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #0f0f17;
-    --card: #1a1a2e;
-    --card-hover: #22223a;
-    --border: #2d2d4a;
-    --primary: #e94560;
-    --primary-soft: rgba(233, 69, 96, 0.15);
-    --accent: #0f3460;
-    --gold: #f5c842;
-    --green: #4ecca3;
-    --text: #eee;
-    --text-dim: #999;
-    --text-muted: #666;
-    --radius: 16px;
-    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --primary: #9575cd;
+    --primary-dark: #7e57c2;
+    --primary-light: #d1c4e9;
+    --primary-soft: rgba(149, 117, 205, 0.12);
+    --bg: #f5f3f8;
+    --surface: #ffffff;
+    --surface-2: #faf8fc;
+    --text: #2d2a35;
+    --text-dim: #6b6577;
+    --text-muted: #9e99a8;
+    --border: #ece8f3;
+    --green: #66bb6a;
+    --green-soft: rgba(102, 187, 106, 0.12);
+    --gold: #ffb300;
+    --gold-soft: rgba(255, 179, 0, 0.1);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --shadow: 0 4px 20px rgba(126, 87, 194, 0.08);
+    --shadow-hover: 0 8px 32px rgba(126, 87, 194, 0.14);
   }
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     line-height: 1.6;
+    overflow-x: hidden;
   }
 
-  /* 顶部导航 */
-  .header {
-    position: sticky;
+  /* ===== 侧边栏 ===== */
+  .sidebar {
+    position: fixed;
+    left: 0;
     top: 0;
+    width: 86px;
+    height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 0;
     z-index: 100;
-    background: rgba(15, 15, 23, 0.95);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 24px;
+  }
+  .sidebar-logo {
+    width: 52px;
+    height: 52px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border-radius: 16px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 16px rgba(149, 117, 205, 0.35);
   }
-  .header-left { display: flex; align-items: center; gap: 14px; }
-  .logo {
-    width: 44px; height: 44px;
-    background: linear-gradient(135deg, var(--primary), var(--gold));
-    border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
-    box-shadow: 0 4px 16px rgba(233, 69, 96, 0.4);
-  }
-  .header h1 { font-size: 20px; font-weight: 700; }
-  .header h1 span { color: var(--text-dim); font-weight: 400; font-size: 14px; margin-left: 8px; }
-  .header-date { color: var(--text-dim); font-size: 14px; }
-
-  /* 导航标签 */
-  .nav-tabs {
+  .nav-item {
     display: flex;
+    flex-direction: column;
+    align-items: center;
     gap: 4px;
-    background: var(--card);
-    padding: 4px;
-    border-radius: 12px;
-    flex-wrap: wrap;
-  }
-  .nav-tab {
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: 12px 6px;
+    width: 70px;
+    border-radius: 14px;
     cursor: pointer;
-    font-size: 14px;
-    color: var(--text-dim);
+    margin-bottom: 6px;
     transition: all 0.2s;
+    color: var(--text-muted);
     border: none;
     background: transparent;
+    font-family: inherit;
+  }
+  .nav-item .nav-icon { font-size: 22px; transition: transform 0.2s; }
+  .nav-item .nav-label { font-size: 11px; font-weight: 500; }
+  .nav-item:hover { background: var(--primary-soft); color: var(--primary-dark); }
+  .nav-item.active {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+
+  /* ===== 主内容区 ===== */
+  .main {
+    margin-left: 86px;
+    min-height: 100vh;
+    padding: 20px 24px 40px;
+    max-width: 900px;
+  }
+  @media (max-width: 768px) {
+    .sidebar { width: 72px; padding: 14px 0; }
+    .sidebar-logo { width: 46px; height: 46px; font-size: 22px; margin-bottom: 22px; }
+    .nav-item { width: 60px; padding: 10px 4px; }
+    .nav-item .nav-icon { font-size: 20px; }
+    .nav-item .nav-label { font-size: 10px; }
+    .main { margin-left: 72px; padding: 16px 16px 32px; }
+  }
+
+  /* ===== 顶部紫色卡片 ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: #fff;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 32px rgba(126, 87, 194, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -20px;
+    top: -20px;
+    width: 120px;
+    height: 120px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .hero-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .hero-subtitle {
+    font-size: 13px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+  .reset-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.3); }
+  .hero-progress {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .progress-num {
+    font-size: 22px;
+    font-weight: 700;
     white-space: nowrap;
   }
-  .nav-tab.active { background: var(--primary); color: #fff; font-weight: 600; }
-  .nav-tab:hover:not(.active) { background: var(--card-hover); color: var(--text); }
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #fff;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
 
-  /* 主内容区 */
-  .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
-  .tab-content { display: none; animation: fadeIn 0.3s; }
-  .tab-content.active { display: block; }
+  /* ===== 内容面板 ===== */
+  .panel { display: none; animation: fadeIn 0.3s; }
+  .panel.active { display: block; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* 卡片 */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .section-action {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ===== 卡片 ===== */
   .card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 20px;
     margin-bottom: 16px;
-    transition: border-color 0.2s;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
   }
-  .card:hover { border-color: var(--primary); }
+  .card:hover { box-shadow: var(--shadow-hover); }
   .card-title {
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     margin-bottom: 16px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .card-title .icon { font-size: 22px; }
-
-  /* 网格布局 */
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 768px) {
-    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    color: var(--text);
   }
 
-  /* 进度条 */
-  .progress-bar {
-    width: 100%;
-    height: 8px;
-    background: var(--border);
-    border-radius: 4px;
-    overflow: hidden;
-    margin: 8px 0 4px;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--green), var(--gold));
-    border-radius: 4px;
-    transition: width 0.5s ease;
-  }
-  .progress-text { font-size: 13px; color: var(--text-dim); }
-
-  /* 任务项 */
+  /* ===== 任务项 ===== */
   .task-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    background: var(--bg);
-    border-radius: 12px;
-    margin-bottom: 8px;
-    border: 1px solid transparent;
+    gap: 14px;
+    padding: 16px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 10px;
+    border: 1px solid var(--border);
     transition: all 0.2s;
   }
-  .task-item:hover { border-color: var(--border); }
-  .task-item.done { opacity: 0.5; }
-  .task-item.done .task-name { text-decoration: line-through; }
+  .task-item:hover { border-color: var(--primary-light); }
+  .task-item.done { background: var(--green-soft); border-color: rgba(102,187,106,0.2); }
+  .task-item.done .task-name { color: var(--text-muted); text-decoration: line-through; }
+  .task-item.done .task-meta { color: var(--text-muted); }
   .task-checkbox {
-    width: 26px; height: 26px;
-    border: 2px solid var(--border);
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--primary-light);
     border-radius: 8px;
     cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
     transition: all 0.2s;
-    font-size: 16px;
+    font-size: 14px;
     color: transparent;
   }
+  .task-checkbox:hover { border-color: var(--primary); }
   .task-item.done .task-checkbox {
     background: var(--green);
     border-color: var(--green);
     color: #fff;
   }
   .task-info { flex: 1; }
-  .task-name { font-weight: 600; font-size: 15px; }
-  .task-meta { font-size: 12px; color: var(--text-dim); }
+  .task-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .task-meta { font-size: 12px; color: var(--text-muted); }
   .task-delete {
-    background: none; border: none; color: var(--text-muted);
-    cursor: pointer; font-size: 18px; padding: 4px 8px; border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 16px;
     transition: all 0.2s;
   }
-  .task-delete:hover { color: var(--primary); background: var(--primary-soft); }
+  .task-delete:hover { background: rgba(233,69,96,0.08); color: #e53935; }
 
-  /* 添加任务 */
+  /* ===== 添加任务 ===== */
   .add-task-bar {
     display: flex;
-    gap: 8px;
-    margin-top: 12px;
+    gap: 10px;
+    margin-top: 14px;
   }
   .add-task-bar input {
     flex: 1;
-    padding: 10px 14px;
-    background: var(--bg);
+    padding: 12px 16px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 14px;
     color: var(--text);
     font-size: 14px;
     outline: none;
     transition: border-color 0.2s;
   }
   .add-task-bar input:focus { border-color: var(--primary); }
-  .add-task-bar input::placeholder { color: var(--text-muted); }
   .btn {
-    padding: 10px 18px;
+    padding: 12px 20px;
     border: none;
-    border-radius: 10px;
+    border-radius: 14px;
     cursor: pointer;
     font-size: 14px;
     font-weight: 600;
     transition: all 0.2s;
+    font-family: inherit;
   }
-  .btn-primary { background: var(--primary); color: #fff; }
-  .btn-primary:hover { background: #d63851; }
-  .btn-ghost { background: var(--card); color: var(--text-dim); border: 1px solid var(--border); }
-  .btn-ghost:hover { color: var(--text); border-color: var(--primary); }
-  .btn-small { padding: 6px 12px; font-size: 13px; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(149, 117, 205, 0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 20px rgba(149, 117, 205, 0.4); transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--primary-light); color: var(--primary-dark); }
+  .btn-small { padding: 8px 14px; font-size: 13px; border-radius: 12px; }
 
-  /* 选题卡片 */
+  /* ===== 统计卡片 ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    line-height: 1.2;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  /* ===== 提醒清单 ===== */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--surface-2);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .checklist-item .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--primary);
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .checklist-item b { color: var(--text); font-weight: 600; }
+
+  /* ===== 选题卡片 ===== */
   .topic-card {
-    background: var(--card);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 18px;
     transition: all 0.2s;
     cursor: pointer;
     position: relative;
+    box-shadow: var(--shadow);
   }
-  .topic-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .topic-card:hover {
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+    border-color: var(--primary-light);
+  }
+  .topic-tags { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
   .topic-tag {
     display: inline-block;
-    padding: 3px 10px;
-    border-radius: 6px;
+    padding: 4px 10px;
+    border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
-    margin-bottom: 8px;
   }
-  .tag-douyin { background: rgba(0, 0, 0, 0.3); color: #ff0050; border: 1px solid rgba(255,0,80,0.3); }
-  .tag-xhs { background: rgba(255, 0, 80, 0.15); color: #ff2442; border: 1px solid rgba(255,36,66,0.3); }
-  .tag-both { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(233,69,96,0.3); }
-  .topic-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-  .topic-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
-  .topic-script { font-size: 12px; color: var(--gold); font-style: italic; }
-  .topic-shots {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--border);
+  .tag-douyin { background: rgba(0,0,0,0.05); color: #ff0050; border: 1px solid rgba(255,0,80,0.15); }
+  .tag-xhs { background: rgba(255,36,66,0.08); color: #ff2442; border: 1px solid rgba(255,36,66,0.15); }
+  .tag-both { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid rgba(149,117,205,0.2); }
+  .tag-type { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .tag-used { background: var(--green-soft); color: var(--green); border: 1px solid rgba(102,187,106,0.2); }
+  .topic-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .topic-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.6; }
+  .topic-script {
     font-size: 12px;
-    color: var(--text-dim);
+    color: var(--primary-dark);
+    font-style: italic;
+    background: var(--primary-soft);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .topic-shots {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
   }
   .topic-shots b { color: var(--text); }
 
-  /* 灵感卡片 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ===== 筛选 ===== */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .filter-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(149, 117, 205, 0.3);
+  }
+  .filter-btn:hover:not(.active) { border-color: var(--primary-light); color: var(--primary-dark); }
+
+  /* ===== 灵感卡片 ===== */
   .inspire-card {
-    background: linear-gradient(135deg, var(--card), var(--accent));
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 20px;
-    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
   }
-  .inspire-card h4 { color: var(--gold); margin-bottom: 8px; font-size: 15px; }
-  .inspire-card p { font-size: 13px; color: var(--text-dim); }
+  .inspire-card h4 { color: var(--primary-dark); margin-bottom: 10px; font-size: 17px; }
+  .inspire-card p { font-size: 14px; color: var(--text-dim); line-height: 1.8; }
   .inspire-card .formula {
-    background: rgba(0,0,0,0.3);
-    padding: 8px 12px;
-    border-radius: 8px;
-    margin-top: 8px;
+    background: var(--primary-soft);
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin-top: 12px;
     font-size: 13px;
-    color: var(--green);
-    font-family: 'Courier New', monospace;
+    color: var(--primary-dark);
+    font-weight: 500;
+    line-height: 1.7;
   }
 
-  /* 复盘表单 */
-  .form-group { margin-bottom: 14px; }
+  /* ===== 复盘 ===== */
+  .form-group { margin-bottom: 16px; }
   .form-group label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
   .form-group input, .form-group textarea, .form-group select {
     width: 100%;
-    padding: 10px 14px;
-    background: var(--bg);
+    padding: 12px 14px;
+    background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     color: var(--text);
     font-size: 14px;
     outline: none;
@@ -278,90 +491,64 @@
     transition: border-color 0.2s;
   }
   .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); }
-  .form-group textarea { resize: vertical; min-height: 60px; }
+  .form-group textarea { resize: vertical; min-height: 70px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
   .review-item {
-    background: var(--bg);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 10px;
-    border-left: 3px solid var(--primary);
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--primary);
+    box-shadow: var(--shadow);
   }
   .review-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .review-item-title { font-weight: 700; font-size: 15px; }
+  .review-item-title { font-weight: 700; font-size: 15px; color: var(--text); }
   .review-item-date { font-size: 12px; color: var(--text-muted); }
-  .review-item-body { font-size: 13px; color: var(--text-dim); }
-  .review-item-body p { margin: 4px 0; }
-  .review-item-body .label { color: var(--gold); font-weight: 600; }
+  .review-item-body { font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+  .review-item-body p { margin: 6px 0; }
+  .review-item-body .label { color: var(--primary-dark); font-weight: 600; }
   .review-score {
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 6px;
+    padding: 3px 10px;
+    border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
   }
-  .score-good { background: rgba(78, 204, 163, 0.2); color: var(--green); }
-  .score-mid { background: rgba(245, 200, 66, 0.2); color: var(--gold); }
-  .score-bad { background: rgba(233, 69, 96, 0.2); color: var(--primary); }
+  .score-good { background: var(--green-soft); color: var(--green); }
+  .score-mid { background: var(--gold-soft); color: var(--gold); }
+  .score-bad { background: rgba(233,69,96,0.08); color: #e53935; }
 
-  /* 统计卡片 */
-  .stat-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    text-align: center;
-  }
-  .stat-num { font-size: 32px; font-weight: 800; color: var(--gold); }
-  .stat-label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
-
-  /* 脚本模板 */
+  /* ===== 脚本模板 ===== */
   .script-template {
-    background: var(--bg);
-    border-radius: 12px;
-    padding: 16px;
-    margin-bottom: 12px;
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    margin-bottom: 14px;
     border: 1px solid var(--border);
+    box-shadow: var(--shadow);
   }
-  .script-template h4 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
+  .script-template h4 { color: var(--primary-dark); margin-bottom: 14px; font-size: 16px; }
   .script-step {
     display: flex;
     gap: 12px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     font-size: 13px;
   }
   .script-step .step-num {
     width: 24px; height: 24px;
     background: var(--primary);
-    border-radius: 6px;
+    border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
     font-weight: 700;
     flex-shrink: 0;
     font-size: 12px;
+    color: #fff;
   }
-  .script-step .step-content { color: var(--text-dim); }
+  .script-step .step-content { color: var(--text-dim); line-height: 1.6; }
   .script-step .step-content b { color: var(--text); }
 
-  /* 拍摄清单 */
-  .checklist-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 14px;
-    background: var(--bg);
-    border-radius: 10px;
-    margin-bottom: 6px;
-    font-size: 14px;
-  }
-  .checklist-item .dot {
-    width: 8px; height: 8px;
-    background: var(--primary);
-    border-radius: 50%;
-    margin-top: 7px;
-    flex-shrink: 0;
-  }
-
-  /* 空状态 */
+  /* ===== 空状态 ===== */
   .empty {
     text-align: center;
     padding: 40px 20px;
@@ -369,13 +556,13 @@
     font-size: 14px;
   }
 
-  /* Toast */
+  /* ===== Toast ===== */
   .toast {
     position: fixed;
-    bottom: 24px;
+    bottom: 28px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: var(--green);
+    background: var(--primary-dark);
     color: #fff;
     padding: 12px 24px;
     border-radius: 12px;
@@ -383,145 +570,152 @@
     font-weight: 600;
     z-index: 999;
     transition: transform 0.3s;
-    box-shadow: var(--shadow);
+    box-shadow: 0 4px 20px rgba(126, 87, 194, 0.3);
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  /* 滚动条 */
-  ::-webkit-scrollbar { width: 8px; }
+  /* ===== 滚动条 ===== */
+  ::-webkit-scrollbar { width: 6px; }
   ::-webkit-scrollbar-track { background: var(--bg); }
-  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--primary-light); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
 
-  /* 筛选按钮 */
-  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-  .filter-btn {
-    padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    background: var(--card);
-    color: var(--text-dim);
-    cursor: pointer;
-    font-size: 13px;
-    transition: all 0.2s;
-  }
-  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .filter-btn:hover:not(.active) { color: var(--text); }
-
-  .section-title {
-    font-size: 14px;
-    color: var(--text-dim);
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 600;
+  /* ===== 底部提示 ===== */
+  .bottom-note {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
   }
 </style>
 </head>
 <body>
 
-<!-- 顶部 -->
-<header class="header">
-  <div class="header-left">
-    <div class="logo">🤍</div>
-    <div>
-      <h1>大白工作台<span>瀚爵士西餐厅</span></h1>
-      <div class="header-date" id="todayDate"></div>
-    </div>
-  </div>
-  <nav class="nav-tabs">
-    <button class="nav-tab active" data-tab="dashboard">📋 每日任务</button>
-    <button class="nav-tab" data-tab="topics">🔥 爆款选题</button>
-    <button class="nav-tab" data-tab="inspire">💡 每日灵感</button>
-    <button class="nav-tab" data-tab="review">📝 内容复盘</button>
-    <button class="nav-tab" data-tab="script">🎬 拍摄工具</button>
-  </nav>
-</header>
+<!-- 侧边栏 -->
+<aside class="sidebar">
+  <div class="sidebar-logo">🤍</div>
 
+  <button class="nav-item active" data-panel="dashboard">
+    <span class="nav-icon">📋</span>
+    <span class="nav-label">每日任务</span>
+  </button>
+
+  <button class="nav-item" data-panel="topics">
+    <span class="nav-icon">🔥</span>
+    <span class="nav-label">爆款选题</span>
+  </button>
+
+  <button class="nav-item" data-panel="inspire">
+    <span class="nav-icon">💡</span>
+    <span class="nav-label">每日灵感</span>
+  </button>
+
+  <button class="nav-item" data-panel="review">
+    <span class="nav-icon">📝</span>
+    <span class="nav-label">内容复盘</span>
+  </button>
+
+  <button class="nav-item" data-panel="script">
+    <span class="nav-icon">🎬</span>
+    <span class="nav-label">拍摄工具</span>
+  </button>
+</aside>
+
+<!-- 主内容 -->
 <main class="main">
 
-  <!-- ============ 每日任务 ============ -->
-  <section class="tab-content active" id="tab-dashboard">
-    <div class="grid-2">
+  <!-- 顶部 Hero -->
+  <div class="hero">
+    <div class="hero-header">
       <div>
-        <div class="card">
-          <div class="card-title"><span class="icon">✅</span> 今日打卡</div>
-          <div id="taskProgress">
-            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
-            <div class="progress-text" id="progressText">0 / 0 已完成</div>
-          </div>
-          <div id="taskList" style="margin-top:16px;"></div>
-          <div class="add-task-bar">
-            <input type="text" id="newTaskInput" placeholder="新增任务，如：拍一条牛排视频">
-            <button class="btn btn-primary btn-small" onclick="addTask()">+ 添加</button>
-          </div>
-        </div>
+        <div class="hero-title">大白工作台</div>
+        <div class="hero-subtitle" id="todayDate">2026年7月28日 周二</div>
       </div>
-      <div>
-        <div class="card">
-          <div class="card-title"><span class="icon">📊</span> 本周统计</div>
-          <div class="grid-3" id="weekStats">
-            <div class="stat-card"><div class="stat-num" id="weekDone">0</div><div class="stat-label">本周完成</div></div>
-            <div class="stat-card"><div class="stat-num" id="weekTotal">0</div><div class="stat-label">总任务数</div></div>
-            <div class="stat-card"><div class="stat-num" id="streakDays">0</div><div class="stat-label">连续打卡</div></div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-title"><span class="icon">📌</span> 今日重点提醒</div>
-          <div id="reminders">
-            <div class="checklist-item"><div class="dot"></div><div>黄金发布时段：<b>11:00-13:00</b> 午餐引流 / <b>17:00-21:00</b> 晚餐种草</div></div>
-            <div class="checklist-item"><div class="dot"></div><div>本周建议内容节奏：周一产品推广 / 周三品牌人设 / 周五氛围种草 / 周末促销活动</div></div>
-            <div class="checklist-item"><div class="dot"></div><div>每次发布记得带 <b>门店定位</b> + 话题标签（#城市+品类+利益点）</div></div>
-            <div class="checklist-item"><div class="dot"></div><div>拍摄前检查：手机镜头擦干净 / 补光灯就位 / 领夹麦电量</div></div>
-          </div>
-        </div>
+      <button class="reset-btn" onclick="resetToday()">重置今日</button>
+    </div>
+    <div class="hero-progress">
+      <div class="progress-num" id="progressText">0/4</div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== 每日任务 ===== -->
+  <section class="panel active" id="panel-dashboard">
+    <div class="card">
+      <div class="card-title">✅ 今日打卡</div>
+      <div id="taskList"></div>
+      <div class="add-task-bar">
+        <input type="text" id="newTaskInput" placeholder="新增任务，如：拍一条牛排视频">
+        <button class="btn btn-primary" onclick="addTask()">+ 添加</button>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">📊 本周统计</div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="weekDone">0</div><div class="stat-label">本周完成</div></div>
+      <div class="stat-card"><div class="stat-num" id="weekTotal">0</div><div class="stat-label">总任务数</div></div>
+      <div class="stat-card"><div class="stat-num" id="streakDays">0</div><div class="stat-label">连续打卡</div></div>
+    </div>
+
+    <div class="section-header" style="margin-top:24px;">
+      <div class="section-title">📌 今日重点提醒</div>
+    </div>
+    <div class="card">
+      <div class="checklist-item"><div class="dot"></div><div>黄金发布时段：<b>11:00-13:00</b> 午餐引流 / <b>17:00-21:00</b> 晚餐种草</div></div>
+      <div class="checklist-item"><div class="dot"></div><div>本周内容节奏：周一产品推广 / 周三品牌人设 / 周五氛围种草 / 周末促销活动</div></div>
+      <div class="checklist-item"><div class="dot"></div><div>每次发布记得带 <b>门店定位</b> + 话题标签（#城市+品类+利益点）</div></div>
+      <div class="checklist-item"><div class="dot"></div><div>拍摄前检查：手机镜头擦干净 / 补光灯就位 / 领夹麦电量</div></div>
     </div>
   </section>
 
-  <!-- ============ 爆款选题 ============ -->
-  <section class="tab-content" id="tab-topics">
+  <!-- ===== 爆款选题 ===== -->
+  <section class="panel" id="panel-topics">
+    <div class="section-header">
+      <div class="section-title">🔥 爆款选题库</div>
+      <div class="section-action">单手机可拍 · 可二创</div>
+    </div>
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="douyin">抖音</button>
+      <button class="filter-btn" data-filter="xhs">小红书</button>
+      <button class="filter-btn" data-filter="both">双平台</button>
+      <button class="filter-btn" data-filter="product">产品推广</button>
+      <button class="filter-btn" data-filter="brand">品牌人设</button>
+      <button class="filter-btn" data-filter="vibe">氛围种草</button>
+    </div>
+    <div class="grid-2" id="topicGrid"></div>
+  </section>
+
+  <!-- ===== 每日灵感 ===== -->
+  <section class="panel" id="panel-inspire">
+    <div class="section-header">
+      <div class="section-title">💡 每日灵感</div>
+      <div class="section-action" id="inspireDate"></div>
+    </div>
+    <div id="inspireContent"></div>
+    <button class="btn btn-ghost" style="margin-bottom:20px;" onclick="nextInspire()">🔄 换一个灵感</button>
+
+    <div class="section-header">
+      <div class="section-title">📐 爆款标题文案模板库</div>
+    </div>
+    <div id="formulaList"></div>
+  </section>
+
+  <!-- ===== 内容复盘 ===== -->
+  <section class="panel" id="panel-review">
+    <div class="section-header">
+      <div class="section-title">📝 新增复盘</div>
+    </div>
     <div class="card">
-      <div class="card-title"><span class="icon">🔥</span> 爆款选题库 · 单手机可拍可二创</div>
-      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">以下选题均适配单手机拍摄，适合瀚爵士西餐厅官号二创。点击卡片可标记为"已用"。</p>
-      <div class="filter-bar">
-        <button class="filter-btn active" data-filter="all">全部</button>
-        <button class="filter-btn" data-filter="douyin">抖音</button>
-        <button class="filter-btn" data-filter="xhs">小红书</button>
-        <button class="filter-btn" data-filter="both">双平台</button>
-        <button class="filter-btn" data-filter="product">产品推广</button>
-        <button class="filter-btn" data-filter="brand">品牌人设</button>
-        <button class="filter-btn" data-filter="vibe">氛围种草</button>
+      <div class="form-group">
+        <label>内容标题</label>
+        <input type="text" id="rvTitle" placeholder="如：招牌牛排滋滋声短片">
       </div>
-      <div class="grid-2" id="topicGrid"></div>
-    </div>
-  </section>
-
-  <!-- ============ 每日灵感 ============ -->
-  <section class="tab-content" id="tab-inspire">
-    <div class="card">
-      <div class="card-title"><span class="icon">💡</span> 今日灵感 · <span id="inspireDate" style="font-size:14px;color:var(--text-dim);font-weight:400;"></span></div>
-      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">每日更新一个灵感方向，基于当前平台热点趋势 + 西餐品类特性。</p>
-      <div id="inspireContent"></div>
-      <button class="btn btn-ghost btn-small" style="margin-top:12px;" onclick="nextInspire()">🔄 换一个灵感</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span class="icon">📐</span> 爆款标题文案模板库</div>
-      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">直接套用，替换关键信息即可使用。</p>
-      <div id="formulaList"></div>
-    </div>
-  </section>
-
-  <!-- ============ 内容复盘 ============ -->
-  <section class="tab-content" id="tab-review">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-title"><span class="icon">📝</span> 新增复盘</div>
-        <div class="form-group">
-          <label>内容标题</label>
-          <input type="text" id="rvTitle" placeholder="如：招牌牛排滋滋声短片">
-        </div>
+      <div class="form-row">
         <div class="form-group">
           <label>发布平台</label>
           <select id="rvPlatform">
@@ -540,76 +734,77 @@
             <option value="顾客互动">顾客互动</option>
           </select>
         </div>
-        <div class="grid-2">
-          <div class="form-group">
-            <label>播放/浏览量</label>
-            <input type="number" id="rvViews" placeholder="如：5000">
-          </div>
-          <div class="form-group">
-            <label>点赞数</label>
-            <input type="number" id="rvLikes" placeholder="如：200">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>整体表现自评</label>
-          <select id="rvScore">
-            <option value="好">👍 好（超预期）</option>
-            <option value="中">🙂 中（符合预期）</option>
-            <option value="差">👎 差（低于预期）</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>做得好的地方</label>
-          <textarea id="rvGood" placeholder="如：开头3秒抓人，滋滋声收音效果好..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>可以优化的地方</label>
-          <textarea id="rvImprove" placeholder="如：结尾缺CTA引导、灯光偏暗、没有带团购链接..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>下次优化方向</label>
-          <textarea id="rvNext" placeholder="如：增加结尾引导关注、补光灯调亮一档、添加门店定位..."></textarea>
-        </div>
-        <button class="btn btn-primary" onclick="addReview()">保存复盘</button>
       </div>
-      <div class="card">
-        <div class="card-title"><span class="icon">📚</span> 历史复盘记录</div>
-        <div id="reviewList"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>播放/浏览量</label>
+          <input type="number" id="rvViews" placeholder="如：5000">
+        </div>
+        <div class="form-group">
+          <label>点赞数</label>
+          <input type="number" id="rvLikes" placeholder="如：200">
+        </div>
       </div>
+      <div class="form-group">
+        <label>整体表现自评</label>
+        <select id="rvScore">
+          <option value="好">👍 好（超预期）</option>
+          <option value="中">🙂 中（符合预期）</option>
+          <option value="差">👎 差（低于预期）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>做得好的地方</label>
+        <textarea id="rvGood" placeholder="如：开头3秒抓人，滋滋声收音效果好..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>可以优化的地方</label>
+        <textarea id="rvImprove" placeholder="如：结尾缺CTA引导、灯光偏暗、没有带团购链接..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>下次优化方向</label>
+        <textarea id="rvNext" placeholder="如：增加结尾引导关注、补光灯调亮一档、添加门店定位..."></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="addReview()">保存复盘</button>
     </div>
+
+    <div class="section-header">
+      <div class="section-title">📚 历史复盘记录</div>
+    </div>
+    <div id="reviewList"></div>
   </section>
 
-  <!-- ============ 拍摄工具 ============ -->
-  <section class="tab-content" id="tab-script">
-    <div class="card">
-      <div class="card-title"><span class="icon">🎬</span> 单手机拍摄核心要点</div>
-      <div class="grid-3" id="shootTips"></div>
+  <!-- ===== 拍摄工具 ===== -->
+  <section class="panel" id="panel-script">
+    <div class="section-header">
+      <div class="section-title">🎬 单手机拍摄核心要点</div>
     </div>
+    <div class="grid-3" id="shootTips"></div>
 
-    <div class="card">
-      <div class="card-title"><span class="icon">📋</span> 通用拍摄脚本模板</div>
-      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">以下3套脚本模板覆盖瀚爵士官号最常用的内容类型，可直接套用。</p>
-      <div id="scriptTemplates"></div>
+    <div class="section-header" style="margin-top:24px;">
+      <div class="section-title">📋 通用拍摄脚本模板</div>
     </div>
+    <div id="scriptTemplates"></div>
 
-    <div class="card">
-      <div class="card-title"><span class="icon">🛒</span> 拍摄前检查清单</div>
-      <div id="shootChecklist"></div>
+    <div class="section-header" style="margin-top:24px;">
+      <div class="section-title">🛒 拍摄前检查清单</div>
     </div>
+    <div class="card" id="shootChecklist"></div>
 
-    <div class="card">
-      <div class="card-title"><span class="icon">⏰</span> 发布黄金时间表</div>
-      <div id="publishSchedule"></div>
+    <div class="section-header" style="margin-top:24px;">
+      <div class="section-title">⏰ 发布黄金时间表</div>
     </div>
+    <div class="card" id="publishSchedule"></div>
   </section>
 
+  <div class="bottom-note">大白工作台 · 瀚爵士西餐厅 · 数据保存在本地浏览器</div>
 </main>
 
 <div class="toast" id="toast"></div>
 
 <script>
 // ============ 数据存储 ============
-const STORE_KEY = 'hanjuezhui_workbench';
+const STORE_KEY = 'hanjuezhui_workbench_v2';
 function loadData() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
   catch { return {}; }
@@ -618,7 +813,6 @@ function saveData(data) {
   localStorage.setItem(STORE_KEY, JSON.stringify(data));
 }
 
-// 默认任务
 function getDefaultTasks() {
   return [
     { id: 't1', name: '运动 30 分钟', meta: '每日健康打卡', done: false, fixed: true },
@@ -628,7 +822,6 @@ function getDefaultTasks() {
   ];
 }
 
-// 日期
 function getToday() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -648,11 +841,9 @@ if (!appData.usedTopics) appData.usedTopics = [];
 if (!appData.lastReset) appData.lastReset = '';
 if (!appData.inspireIndex) appData.inspireIndex = 0;
 
-// 每日重置任务
 function maybeResetTasks() {
   const today = getToday();
   if (appData.lastReset !== today) {
-    // 保存昨日完成情况
     if (appData.lastReset) {
       const doneCount = appData.tasks.filter(t => t.done).length;
       const totalCount = appData.tasks.length;
@@ -668,13 +859,13 @@ maybeResetTasks();
 document.getElementById('todayDate').textContent = getTodayLabel();
 document.getElementById('inspireDate').textContent = getTodayLabel();
 
-// ============ Tab 切换 ============
-document.querySelectorAll('.nav-tab').forEach(btn => {
+// ============ 侧边栏切换 ============
+document.querySelectorAll('.nav-item').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
   });
 });
 
@@ -731,17 +922,23 @@ document.getElementById('newTaskInput').addEventListener('keydown', e => {
   if (e.key === 'Enter') addTask();
 });
 
+function resetToday() {
+  appData.tasks.forEach(t => t.done = false);
+  saveData(appData);
+  renderTasks();
+  showToast('今日任务已重置');
+}
+
 function updateProgress() {
   const done = appData.tasks.filter(t => t.done).length;
   const total = appData.tasks.length;
   const pct = total > 0 ? (done / total * 100) : 0;
   document.getElementById('progressFill').style.width = pct + '%';
-  document.getElementById('progressText').textContent = `${done} / ${total} 已完成${pct === 100 ? ' 🎉 全部搞定！' : ''}`;
+  document.getElementById('progressText').textContent = `${done}/${total}${pct === 100 ? ' ✅' : ''}`;
 }
 
 function renderWeekStats() {
   const today = getToday();
-  // 本周完成
   let weekDone = 0, weekTotal = 0;
   const now = new Date();
   const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
@@ -754,7 +951,6 @@ function renderWeekStats() {
       weekTotal += appData.taskHistory[key].total;
     }
   }
-  // 加上今天
   const todayDone = appData.tasks.filter(t => t.done).length;
   weekDone += todayDone;
   weekTotal += appData.tasks.length;
@@ -762,7 +958,6 @@ function renderWeekStats() {
   document.getElementById('weekDone').textContent = weekDone;
   document.getElementById('weekTotal').textContent = weekTotal;
 
-  // 连续打卡天数
   let streak = 0;
   let checkDate = new Date(now);
   checkDate.setDate(checkDate.getDate() - 1);
@@ -775,7 +970,6 @@ function renderWeekStats() {
       break;
     }
   }
-  // 今天如果有完成也+1
   if (todayDone > 0) streak++;
   document.getElementById('streakDays').textContent = streak;
 }
@@ -825,18 +1019,18 @@ function renderTopics() {
     const tagInfo = TAG_MAP[topic.tag];
     const div = document.createElement('div');
     div.className = 'topic-card';
-    div.style.opacity = used ? '0.5' : '1';
+    div.style.opacity = used ? '0.6' : '1';
     div.innerHTML = `
-      <div>
+      <div class="topic-tags">
         <span class="topic-tag ${tagInfo.cls}">${tagInfo.label}</span>
-        <span class="topic-tag" style="background:var(--card);color:var(--text-dim);border:1px solid var(--border);">${TYPE_MAP[topic.type]}</span>
-        ${used ? '<span class="topic-tag" style="background:rgba(78,204,163,0.15);color:var(--green);border:1px solid rgba(78,204,163,0.3);">✓ 已用</span>' : ''}
+        <span class="topic-tag tag-type">${TYPE_MAP[topic.type]}</span>
+        ${used ? '<span class="topic-tag tag-used">✓ 已用</span>' : ''}
       </div>
       <div class="topic-title">${topic.title}</div>
       <div class="topic-desc">${topic.desc}</div>
       <div class="topic-script">📝 ${topic.script}</div>
       <div class="topic-shots"><b>拍摄要点：</b>${topic.shots}</div>
-      <button class="btn ${used ? 'btn-ghost' : 'btn-primary'} btn-small" style="margin-top:10px;" onclick="toggleUsedTopic(${realIndex})">
+      <button class="btn ${used ? 'btn-ghost' : 'btn-primary'} btn-small" style="margin-top:12px;" onclick="toggleUsedTopic(${realIndex})">
         ${used ? '取消标记' : '标记为已用'}
       </button>
     `;
@@ -864,76 +1058,20 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 
 // ============ 每日灵感 ============
 const INSPIRES = [
-  {
-    title:'🎵 用"声音"做差异化',
-    body:'西餐品类视觉同质化严重，但"声音"是被忽略的流量入口。铁板滋滋声、切牛排声、倒酒声、咖啡萃取声——这些ASMR元素在抖音有稳定受众。',
-    formula:'拍摄思路：手机固定 + 纯环境音 + 无BGM + 字幕解说。一条视频只突出一个声音。',
-  },
-  {
-    title:'👀 "反常识"开头制造悬念',
-    body:'抖音爆款开头20%用了反常识。比如"这家西餐厅老板不爱吃牛排""人均80吃出米其林质感""这家店把后厨装了监控直播"。',
-    formula:'公式：[反常识陈述] + [悬念留白] + [3秒内给画面]',
-  },
-  {
-    title:'💰 "价格锚点"制造反差',
-    body:'用户对价格极度敏感。展示单点总价 vs 套餐价、展示高端餐厅人均 vs 瀚爵士人均，用数字反差激发到店欲望。',
-    formula:'标题：人均XX吃出XX质感 / 拆开单点要XX元套餐只要XX',
-  },
-  {
-    title:'🥰 "情绪价值"比菜品本身重要',
-    body:'2026年趋势：用户不只为一顿饭买单，更为氛围、仪式感、社交货币买单。拍"约会""生日""纪念日"场景，比拍菜品更容易传播。',
-    formula:'内容核心：场景 > 菜品。先营造氛围，再展示产品。',
-  },
-  {
-    title:'🔍 小红书"搜索流量"是长期资产',
-    body:'小红书60%流量来自搜索。布局关键词："城市+西餐厅推荐""约会餐厅""生日餐厅""纪念日餐厅"。标题必须包含用户会搜的词。',
-    formula:'标题公式：[人群]+[场景]+[结果]，如"情侣约会来这家西餐厅，对象感动到哭"',
-  },
-  {
-    title:'📱 "真实感"压倒"精致感"',
-    body:'过度滤镜/摆拍完播率持续下降，真实记录型内容上升。手机直出、轻微调色、保留环境瑕疵，反而更受欢迎。',
-    formula:'拍摄原则：真实 > 精致。不用过度滤镜，保留食物真实色泽。',
-  },
-  {
-    title:'🎬 前3秒决定完播率',
-    body:'抖音算法核心是完播率，而完播率由前3秒决定。最好的开头：直接展示结果（牛排上桌瞬间）或制造冲突（人均80挑战吃撑）。',
-    formula:'前3秒法则：结果先行 / 冲突先行 / 悬念先行，绝不要用"大家好"开头。',
-  },
-  {
-    title:'🏷️ "标签思维"提升搜索曝光',
-    body:'抖音和小红书的标签是算法匹配的关键。必带标签结构：#城市名 + #品类 + #利益点 + #品牌词。如#杭州西餐厅 #约会餐厅 #人均80 #瀚爵士。',
-    formula:'标签公式：#城市+品类+利益点+品牌，每条4-6个标签。',
-  },
-  {
-    title:'🔄 "系列化"内容培养用户习惯',
-    body:'单条爆款不如系列内容。建议做固定栏目：#瀚爵士主厨日记 #瀚爵士隐藏吃法 #瀚爵士后厨公开。让用户有预期，培养追更习惯。',
-    formula:'策略：选1-2个固定栏目，每周固定时间发布，持续3个月以上。',
-  },
-  {
-    title:'📍 "门店定位"是免费的到店转化',
-    body:'每次发布必带门店定位。抖音生活服务数据显示，带定位的内容到店转化率比不带定位的高3倍以上。多门店要选主推门店。',
-    formula:'发布检查：定位 ✅ + 团购链接 ✅ + 话题标签 ✅',
-  },
-  {
-    title:'🎁 "限时福利"制造紧迫感',
-    body:'限时活动内容天然有传播力。"本周限定""前50名赠XX""节日特供"——用时间限制激发即时行动。',
-    formula:'文案模板：[时间限制]+[稀缺名额]+[具体福利]+[行动引导]',
-  },
-  {
-    title:'👨‍🍳 "人设"是最大的差异化壁垒',
-    body:'菜品可以被模仿，但人设不能。打造一个"较真的主厨""爱讲段子的老板""专业品酒师服务员"人设，让用户记住"人"而非"店"。',
-    formula:'人设三要素：固定形象 + 固定口头禅 + 固定内容类型',
-  },
-  {
-    title:'📊 "数据复盘"是持续优化的关键',
-    body:'每条内容发布后48小时记录数据：播放量、完播率、点赞率、评论关键词。找出规律：哪类开头完播率高、哪类内容评论多、哪个时段播放好。',
-    formula:'复盘四问：开头抓人吗？完播率多少？评论区在说什么？下次怎么改？',
-  },
-  {
-    title:'🌙 "深夜放毒"是天然流量窗口',
-    body:'21:00-24:00是美食内容流量高峰。牛排、芝士、甜品等高热量食物在深夜时段完播率和互动率显著高于白天。',
-    formula:'发布策略：高食欲内容安排在21:00后发布，搭配"深夜放毒"标签。',
-  },
+  { title:'🎵 用"声音"做差异化', body:'西餐品类视觉同质化严重，但"声音"是被忽略的流量入口。铁板滋滋声、切牛排声、倒酒声、咖啡萃取声——这些ASMR元素在抖音有稳定受众。', formula:'拍摄思路：手机固定 + 纯环境音 + 无BGM + 字幕解说。一条视频只突出一个声音。' },
+  { title:'👀 "反常识"开头制造悬念', body:'抖音爆款开头20%用了反常识。比如"这家西餐厅老板不爱吃牛排""人均80吃出米其林质感"。', formula:'公式：[反常识陈述] + [悬念留白] + [3秒内给画面]' },
+  { title:'💰 "价格锚点"制造反差', body:'用户对价格极度敏感。展示单点总价 vs 套餐价、高端餐厅人均 vs 瀚爵士人均，用数字反差激发到店欲望。', formula:'标题：人均XX吃出XX质感 / 拆开单点要XX元套餐只要XX' },
+  { title:'🥰 "情绪价值"比菜品本身重要', body:'2026年趋势：用户不只为一顿饭买单，更为氛围、仪式感、社交货币买单。拍"约会""生日""纪念日"场景。', formula:'内容核心：场景 > 菜品。先营造氛围，再展示产品。' },
+  { title:'🔍 小红书"搜索流量"是长期资产', body:'小红书60%流量来自搜索。布局关键词："城市+西餐厅推荐""约会餐厅""生日餐厅""纪念日餐厅"。', formula:'标题公式：[人群]+[场景]+[结果]，如"情侣约会来这家西餐厅，对象感动到哭"' },
+  { title:'📱 "真实感"压倒"精致感"', body:'过度滤镜/摆拍完播率持续下降，真实记录型内容上升。手机直出、轻微调色、保留环境瑕疵。', formula:'拍摄原则：真实 > 精致。不用过度滤镜，保留食物真实色泽。' },
+  { title:'🎬 前3秒决定完播率', body:'抖音算法核心是完播率，由前3秒决定。最好开头：直接展示结果或制造冲突。', formula:'前3秒法则：结果先行 / 冲突先行 / 悬念先行，绝不用"大家好"开头。' },
+  { title:'🏷️ "标签思维"提升搜索曝光', body:'抖音和小红书的标签是算法匹配关键。必带标签结构：#城市名 + #品类 + #利益点 + #品牌词。', formula:'标签公式：#城市+品类+利益点+品牌，每条4-6个标签。' },
+  { title:'🔄 "系列化"内容培养用户习惯', body:'单条爆款不如系列内容。建议栏目：#瀚爵士主厨日记 #瀚爵士隐藏吃法 #瀚爵士后厨公开。', formula:'策略：选1-2个固定栏目，每周固定时间发布，持续3个月以上。' },
+  { title:'📍 "门店定位"是免费的到店转化', body:'抖音生活服务数据显示，带定位的内容到店转化率比不带定位的高3倍以上。多门店要选主推门店。', formula:'发布检查：定位 ✅ + 团购链接 ✅ + 话题标签 ✅' },
+  { title:'🎁 "限时福利"制造紧迫感', body:'限时活动内容天然有传播力。"本周限定""前50名赠XX""节日特供"——用时间限制激发即时行动。', formula:'文案模板：[时间限制]+[稀缺名额]+[具体福利]+[行动引导]' },
+  { title:'👨‍🍳 "人设"是最大的差异化壁垒', body:'菜品可以被模仿，但人设不能。打造"较真的主厨""爱讲段子的老板""专业品酒师服务员"人设。', formula:'人设三要素：固定形象 + 固定口头禅 + 固定内容类型' },
+  { title:'📊 "数据复盘"是持续优化的关键', body:'每条内容发布后48小时记录数据：播放量、完播率、点赞率、评论关键词。', formula:'复盘四问：开头抓人吗？完播率多少？评论区在说什么？下次怎么改？' },
+  { title:'🌙 "深夜放毒"是天然流量窗口', body:'21:00-24:00是美食内容流量高峰。牛排、芝士、甜品等高热量食物在深夜时段完播率更高。', formula:'发布策略：高食欲内容安排在21:00后发布，搭配"深夜放毒"标签。' },
 ];
 
 function renderInspire() {
@@ -954,7 +1092,6 @@ function nextInspire() {
   renderInspire();
 }
 
-// 标题文案模板
 const FORMULAS = [
   { name:'品质信任型（适合牛排/食材）', text:'这口"鲜"，我们争分夺秒了X小时。不是所有的XX，都敢把"XX"写在菜单前面。每天X点，是一场关于"鲜"的接力赛。' },
   { name:'食欲种草型（适合单品推广）', text:'终于明白XX为什么为了这口XX甘愿XX了！推荐点单：❶ ❷ ❸（每条带口感描述）。人均¥XX起，快艾特那个请你吃第一口XX的人！' },
@@ -994,7 +1131,7 @@ function renderReviews() {
         <span class="review-score ${scoreCls}">${r.score}</span>
       </div>
       <div class="review-item-date">${r.date} · ${r.platform} · ${r.type}</div>
-      <div class="review-item-body" style="margin-top:8px;">
+      <div class="review-item-body" style="margin-top:10px;">
         ${r.views ? `<p><span class="label">📊 数据：</span>播放 ${r.views} / 点赞 ${r.likes}</p>` : ''}
         ${r.good ? `<p><span class="label">✅ 做得好：</span>${r.good}</p>` : ''}
         ${r.improve ? `<p><span class="label">⚠️ 待优化：</span>${r.improve}</p>` : ''}
@@ -1023,7 +1160,6 @@ function addReview() {
   };
   appData.reviews.push(review);
   saveData(appData);
-  // 清空表单
   ['rvTitle','rvViews','rvLikes','rvGood','rvImprove','rvNext'].forEach(id => document.getElementById(id).value = '');
   renderReviews();
   showToast('✅ 复盘已保存');
@@ -1049,7 +1185,7 @@ function renderShootTips() {
     const div = document.createElement('div');
     div.className = 'stat-card';
     div.style.textAlign = 'left';
-    div.innerHTML = `<div style="font-size:24px;margin-bottom:6px;">${t.icon}</div><div style="font-weight:700;font-size:15px;">${t.title}</div><div style="font-size:13px;color:var(--text-dim);margin-top:4px;">${t.text}</div>`;
+    div.innerHTML = `<div style="font-size:24px;margin-bottom:6px;">${t.icon}</div><div style="font-weight:700;font-size:15px;">${t.title}</div><div style="font-size:12px;color:var(--text-dim);margin-top:4px;">${t.text}</div>`;
     grid.appendChild(div);
   });
 }
@@ -1146,13 +1282,13 @@ function renderSchedule() {
 function showToast(msg, type) {
   const toast = document.getElementById('toast');
   toast.textContent = msg;
-  if (type === 'warn') toast.style.background = 'var(--primary)';
-  else toast.style.background = 'var(--green)';
+  if (type === 'warn') toast.style.background = '#e53935';
+  else toast.style.background = 'var(--primary-dark)';
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 2000);
 }
 
-// ============ 初始渲染 ============
+// ============ 渲染 ============
 renderTasks();
 renderTopics();
 renderInspire();
