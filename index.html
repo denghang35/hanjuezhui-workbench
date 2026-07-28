@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大白工作台 · 瀚爵士西餐厅</title>
+<style>
+  :root {
+    --bg: #0f0f17;
+    --card: #1a1a2e;
+    --card-hover: #22223a;
+    --border: #2d2d4a;
+    --primary: #e94560;
+    --primary-soft: rgba(233, 69, 96, 0.15);
+    --accent: #0f3460;
+    --gold: #f5c842;
+    --green: #4ecca3;
+    --text: #eee;
+    --text-dim: #999;
+    --text-muted: #666;
+    --radius: 16px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* 顶部导航 */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 15, 23, 0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--primary), var(--gold));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 16px rgba(233, 69, 96, 0.4);
+  }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header h1 span { color: var(--text-dim); font-weight: 400; font-size: 14px; margin-left: 8px; }
+  .header-date { color: var(--text-dim); font-size: 14px; }
+
+  /* 导航标签 */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    padding: 4px;
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+  .nav-tab {
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-dim);
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    white-space: nowrap;
+  }
+  .nav-tab.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .nav-tab:hover:not(.active) { background: var(--card-hover); color: var(--text); }
+
+  /* 主内容区 */
+  .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .tab-content { display: none; animation: fadeIn 0.3s; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* 卡片 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--primary); }
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .icon { font-size: 22px; }
+
+  /* 网格布局 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* 进度条 */
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--gold));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+  .progress-text { font-size: 13px; color: var(--text-dim); }
+
+  /* 任务项 */
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border-radius: 12px;
+    margin-bottom: 8px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .task-item:hover { border-color: var(--border); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-name { text-decoration: line-through; }
+  .task-checkbox {
+    width: 26px; height: 26px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 16px;
+    color: transparent;
+  }
+  .task-item.done .task-checkbox {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .task-info { flex: 1; }
+  .task-name { font-weight: 600; font-size: 15px; }
+  .task-meta { font-size: 12px; color: var(--text-dim); }
+  .task-delete {
+    background: none; border: none; color: var(--text-muted);
+    cursor: pointer; font-size: 18px; padding: 4px 8px; border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .task-delete:hover { color: var(--primary); background: var(--primary-soft); }
+
+  /* 添加任务 */
+  .add-task-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .add-task-bar input {
+    flex: 1;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .add-task-bar input:focus { border-color: var(--primary); }
+  .add-task-bar input::placeholder { color: var(--text-muted); }
+  .btn {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #d63851; }
+  .btn-ghost { background: var(--card); color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--primary); }
+  .btn-small { padding: 6px 12px; font-size: 13px; }
+
+  /* 选题卡片 */
+  .topic-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .topic-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .topic-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .tag-douyin { background: rgba(0, 0, 0, 0.3); color: #ff0050; border: 1px solid rgba(255,0,80,0.3); }
+  .tag-xhs { background: rgba(255, 0, 80, 0.15); color: #ff2442; border: 1px solid rgba(255,36,66,0.3); }
+  .tag-both { background: var(--primary-soft); color: var(--primary); border: 1px solid rgba(233,69,96,0.3); }
+  .topic-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .topic-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; }
+  .topic-script { font-size: 12px; color: var(--gold); font-style: italic; }
+  .topic-shots {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .topic-shots b { color: var(--text); }
+
+  /* 灵感卡片 */
+  .inspire-card {
+    background: linear-gradient(135deg, var(--card), var(--accent));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .inspire-card h4 { color: var(--gold); margin-bottom: 8px; font-size: 15px; }
+  .inspire-card p { font-size: 13px; color: var(--text-dim); }
+  .inspire-card .formula {
+    background: rgba(0,0,0,0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--green);
+    font-family: 'Courier New', monospace;
+  }
+
+  /* 复盘表单 */
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+
+  .review-item {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--primary);
+  }
+  .review-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .review-item-title { font-weight: 700; font-size: 15px; }
+  .review-item-date { font-size: 12px; color: var(--text-muted); }
+  .review-item-body { font-size: 13px; color: var(--text-dim); }
+  .review-item-body p { margin: 4px 0; }
+  .review-item-body .label { color: var(--gold); font-weight: 600; }
+  .review-score {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .score-good { background: rgba(78, 204, 163, 0.2); color: var(--green); }
+  .score-mid { background: rgba(245, 200, 66, 0.2); color: var(--gold); }
+  .score-bad { background: rgba(233, 69, 96, 0.2); color: var(--primary); }
+
+  /* 统计卡片 */
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: center;
+  }
+  .stat-num { font-size: 32px; font-weight: 800; color: var(--gold); }
+  .stat-label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+  /* 脚本模板 */
+  .script-template {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+  }
+  .script-template h4 { color: var(--primary); margin-bottom: 10px; font-size: 16px; }
+  .script-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .script-step .step-num {
+    width: 24px; height: 24px;
+    background: var(--primary);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+  .script-step .step-content { color: var(--text-dim); }
+  .script-step .step-content b { color: var(--text); }
+
+  /* 拍摄清单 */
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 10px;
+    margin-bottom: 6px;
+    font-size: 14px;
+  }
+  .checklist-item .dot {
+    width: 8px; height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+
+  /* 空状态 */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    z-index: 999;
+    transition: transform 0.3s;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+  /* 筛选按钮 */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .filter-btn:hover:not(.active) { color: var(--text); }
+
+  .section-title {
+    font-size: 14px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<!-- 顶部 -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">🤍</div>
+    <div>
+      <h1>大白工作台<span>瀚爵士西餐厅</span></h1>
+      <div class="header-date" id="todayDate"></div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="nav-tab active" data-tab="dashboard">📋 每日任务</button>
+    <button class="nav-tab" data-tab="topics">🔥 爆款选题</button>
+    <button class="nav-tab" data-tab="inspire">💡 每日灵感</button>
+    <button class="nav-tab" data-tab="review">📝 内容复盘</button>
+    <button class="nav-tab" data-tab="script">🎬 拍摄工具</button>
+  </nav>
+</header>
+
+<main class="main">
+
+  <!-- ============ 每日任务 ============ -->
+  <section class="tab-content active" id="tab-dashboard">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">✅</span> 今日打卡</div>
+          <div id="taskProgress">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+            <div class="progress-text" id="progressText">0 / 0 已完成</div>
+          </div>
+          <div id="taskList" style="margin-top:16px;"></div>
+          <div class="add-task-bar">
+            <input type="text" id="newTaskInput" placeholder="新增任务，如：拍一条牛排视频">
+            <button class="btn btn-primary btn-small" onclick="addTask()">+ 添加</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📊</span> 本周统计</div>
+          <div class="grid-3" id="weekStats">
+            <div class="stat-card"><div class="stat-num" id="weekDone">0</div><div class="stat-label">本周完成</div></div>
+            <div class="stat-card"><div class="stat-num" id="weekTotal">0</div><div class="stat-label">总任务数</div></div>
+            <div class="stat-card"><div class="stat-num" id="streakDays">0</div><div class="stat-label">连续打卡</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📌</span> 今日重点提醒</div>
+          <div id="reminders">
+            <div class="checklist-item"><div class="dot"></div><div>黄金发布时段：<b>11:00-13:00</b> 午餐引流 / <b>17:00-21:00</b> 晚餐种草</div></div>
+            <div class="checklist-item"><div class="dot"></div><div>本周建议内容节奏：周一产品推广 / 周三品牌人设 / 周五氛围种草 / 周末促销活动</div></div>
+            <div class="checklist-item"><div class="dot"></div><div>每次发布记得带 <b>门店定位</b> + 话题标签（#城市+品类+利益点）</div></div>
+            <div class="checklist-item"><div class="dot"></div><div>拍摄前检查：手机镜头擦干净 / 补光灯就位 / 领夹麦电量</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 爆款选题 ============ -->
+  <section class="tab-content" id="tab-topics">
+    <div class="card">
+      <div class="card-title"><span class="icon">🔥</span> 爆款选题库 · 单手机可拍可二创</div>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">以下选题均适配单手机拍摄，适合瀚爵士西餐厅官号二创。点击卡片可标记为"已用"。</p>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="douyin">抖音</button>
+        <button class="filter-btn" data-filter="xhs">小红书</button>
+        <button class="filter-btn" data-filter="both">双平台</button>
+        <button class="filter-btn" data-filter="product">产品推广</button>
+        <button class="filter-btn" data-filter="brand">品牌人设</button>
+        <button class="filter-btn" data-filter="vibe">氛围种草</button>
+      </div>
+      <div class="grid-2" id="topicGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ 每日灵感 ============ -->
+  <section class="tab-content" id="tab-inspire">
+    <div class="card">
+      <div class="card-title"><span class="icon">💡</span> 今日灵感 · <span id="inspireDate" style="font-size:14px;color:var(--text-dim);font-weight:400;"></span></div>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">每日更新一个灵感方向，基于当前平台热点趋势 + 西餐品类特性。</p>
+      <div id="inspireContent"></div>
+      <button class="btn btn-ghost btn-small" style="margin-top:12px;" onclick="nextInspire()">🔄 换一个灵感</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📐</span> 爆款标题文案模板库</div>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">直接套用，替换关键信息即可使用。</p>
+      <div id="formulaList"></div>
+    </div>
+  </section>
+
+  <!-- ============ 内容复盘 ============ -->
+  <section class="tab-content" id="tab-review">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span class="icon">📝</span> 新增复盘</div>
+        <div class="form-group">
+          <label>内容标题</label>
+          <input type="text" id="rvTitle" placeholder="如：招牌牛排滋滋声短片">
+        </div>
+        <div class="form-group">
+          <label>发布平台</label>
+          <select id="rvPlatform">
+            <option value="抖音">抖音</option>
+            <option value="小红书">小红书</option>
+            <option value="双平台">双平台</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>内容类型</label>
+          <select id="rvType">
+            <option value="产品推广">产品推广</option>
+            <option value="促销活动">促销活动</option>
+            <option value="品牌人设">品牌人设</option>
+            <option value="氛围种草">氛围种草</option>
+            <option value="顾客互动">顾客互动</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>播放/浏览量</label>
+            <input type="number" id="rvViews" placeholder="如：5000">
+          </div>
+          <div class="form-group">
+            <label>点赞数</label>
+            <input type="number" id="rvLikes" placeholder="如：200">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>整体表现自评</label>
+          <select id="rvScore">
+            <option value="好">👍 好（超预期）</option>
+            <option value="中">🙂 中（符合预期）</option>
+            <option value="差">👎 差（低于预期）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>做得好的地方</label>
+          <textarea id="rvGood" placeholder="如：开头3秒抓人，滋滋声收音效果好..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>可以优化的地方</label>
+          <textarea id="rvImprove" placeholder="如：结尾缺CTA引导、灯光偏暗、没有带团购链接..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>下次优化方向</label>
+          <textarea id="rvNext" placeholder="如：增加结尾引导关注、补光灯调亮一档、添加门店定位..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="addReview()">保存复盘</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="icon">📚</span> 历史复盘记录</div>
+        <div id="reviewList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 拍摄工具 ============ -->
+  <section class="tab-content" id="tab-script">
+    <div class="card">
+      <div class="card-title"><span class="icon">🎬</span> 单手机拍摄核心要点</div>
+      <div class="grid-3" id="shootTips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> 通用拍摄脚本模板</div>
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:16px;">以下3套脚本模板覆盖瀚爵士官号最常用的内容类型，可直接套用。</p>
+      <div id="scriptTemplates"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🛒</span> 拍摄前检查清单</div>
+      <div id="shootChecklist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">⏰</span> 发布黄金时间表</div>
+      <div id="publishSchedule"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 数据存储 ============
+const STORE_KEY = 'hanjuezhui_workbench';
+function loadData() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveData(data) {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+}
+
+// 默认任务
+function getDefaultTasks() {
+  return [
+    { id: 't1', name: '运动 30 分钟', meta: '每日健康打卡', done: false, fixed: true },
+    { id: 't2', name: '英语练习 100 分钟', meta: '每日学习打卡', done: false, fixed: true },
+    { id: 't3', name: '拍 1 条短视频素材', meta: '内容产出', done: false, fixed: false },
+    { id: 't4', name: '刷抖音/小红书找灵感 15 分钟', meta: '选题积累', done: false, fixed: false },
+  ];
+}
+
+// 日期
+function getToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getTodayLabel() {
+  const d = new Date();
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${days[d.getDay()]}`;
+}
+
+// ============ 初始化 ============
+let appData = loadData();
+if (!appData.tasks) appData.tasks = getDefaultTasks();
+if (!appData.taskHistory) appData.taskHistory = {};
+if (!appData.reviews) appData.reviews = [];
+if (!appData.usedTopics) appData.usedTopics = [];
+if (!appData.lastReset) appData.lastReset = '';
+if (!appData.inspireIndex) appData.inspireIndex = 0;
+
+// 每日重置任务
+function maybeResetTasks() {
+  const today = getToday();
+  if (appData.lastReset !== today) {
+    // 保存昨日完成情况
+    if (appData.lastReset) {
+      const doneCount = appData.tasks.filter(t => t.done).length;
+      const totalCount = appData.tasks.length;
+      appData.taskHistory[appData.lastReset] = { done: doneCount, total: totalCount };
+    }
+    appData.tasks.forEach(t => t.done = false);
+    appData.lastReset = today;
+    saveData(appData);
+  }
+}
+maybeResetTasks();
+
+document.getElementById('todayDate').textContent = getTodayLabel();
+document.getElementById('inspireDate').textContent = getTodayLabel();
+
+// ============ Tab 切换 ============
+document.querySelectorAll('.nav-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ============ 任务管理 ============
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  if (appData.tasks.length === 0) {
+    list.innerHTML = '<div class="empty">暂无任务，添加一个开始今天吧 🚀</div>';
+  }
+  appData.tasks.forEach((task, i) => {
+    const div = document.createElement('div');
+    div.className = 'task-item' + (task.done ? ' done' : '');
+    div.innerHTML = `
+      <div class="task-checkbox" onclick="toggleTask(${i})">${task.done ? '✓' : ''}</div>
+      <div class="task-info">
+        <div class="task-name">${task.name}</div>
+        <div class="task-meta">${task.meta || ''}</div>
+      </div>
+      <button class="task-delete" onclick="deleteTask(${i})">✕</button>
+    `;
+    list.appendChild(div);
+  });
+  updateProgress();
+  renderWeekStats();
+}
+
+function toggleTask(i) {
+  appData.tasks[i].done = !appData.tasks[i].done;
+  saveData(appData);
+  renderTasks();
+  if (appData.tasks[i].done) showToast('🎉 打卡完成！');
+}
+
+function deleteTask(i) {
+  appData.tasks.splice(i, 1);
+  saveData(appData);
+  renderTasks();
+  showToast('已删除');
+}
+
+function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const name = input.value.trim();
+  if (!name) return;
+  appData.tasks.push({ id: 't' + Date.now(), name, meta: '自定义任务', done: false, fixed: false });
+  saveData(appData);
+  input.value = '';
+  renderTasks();
+  showToast('✅ 已添加');
+}
+
+document.getElementById('newTaskInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+function updateProgress() {
+  const done = appData.tasks.filter(t => t.done).length;
+  const total = appData.tasks.length;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done} / ${total} 已完成${pct === 100 ? ' 🎉 全部搞定！' : ''}`;
+}
+
+function renderWeekStats() {
+  const today = getToday();
+  // 本周完成
+  let weekDone = 0, weekTotal = 0;
+  const now = new Date();
+  const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
+  for (let i = 1; i <= dayOfWeek; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - dayOfWeek + i);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    if (appData.taskHistory[key]) {
+      weekDone += appData.taskHistory[key].done;
+      weekTotal += appData.taskHistory[key].total;
+    }
+  }
+  // 加上今天
+  const todayDone = appData.tasks.filter(t => t.done).length;
+  weekDone += todayDone;
+  weekTotal += appData.tasks.length;
+
+  document.getElementById('weekDone').textContent = weekDone;
+  document.getElementById('weekTotal').textContent = weekTotal;
+
+  // 连续打卡天数
+  let streak = 0;
+  let checkDate = new Date(now);
+  checkDate.setDate(checkDate.getDate() - 1);
+  while (true) {
+    const key = checkDate.getFullYear() + '-' + String(checkDate.getMonth()+1).padStart(2,'0') + '-' + String(checkDate.getDate()).padStart(2,'0');
+    if (appData.taskHistory[key] && appData.taskHistory[key].done > 0) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  // 今天如果有完成也+1
+  if (todayDone > 0) streak++;
+  document.getElementById('streakDays').textContent = streak;
+}
+
+// ============ 爆款选题 ============
+const TOPICS = [
+  { tag:'douyin', type:'product', title:'牛排"滋滋声"食欲短片', desc:'铁板牛排上桌瞬间，手机近景收音滋滋声。淋酱汁→冒烟→切开→肉质特写。', script:'这道牛排，上桌3秒还在跳舞💃 #瀚爵士牛排 #滋滋作响', shots:'手机近景 / 收环境音 / 3-5秒一个镜头' },
+  { tag:'douyin', type:'brand', title:'后厨30秒"干净到发光"', desc:'手机横移扫过后厨，展示不锈钢台面、整洁冰箱、厨师着装。转化率38%的高信任内容。', script:'敢把后厨给你看的西餐厅，瀚爵士是认真的 #后厨公开', shots:'横移运镜 / 展示卫生细节 / 厨师着装特写' },
+  { tag:'douyin', type:'brand', title:'主厨"一刀到底"刀工展示', desc:'手机固定机位，主厨切牛排/食材，一刀到底不剪辑，手部特写+刀起刀落。', script:'15年西餐老师傅，这一刀下去你就知道为什么瀚爵士牛排不一样', shots:'固定机位 / 手部特写 / 一刀到底不剪' },
+  { tag:'both', type:'product', title:'"人均XX元"点单挑战', desc:'第一人称走进餐厅，挑战人均80吃瀚爵士。菜单展示→选品→每道菜上桌→总价揭晓。', script:'挑战人均80在瀚爵士吃撑！结果竟然…… #瀚爵士 #性价比西餐', shots:'手持第一人称 / 菜单特写 / 总价揭晓' },
+  { tag:'both', type:'product', title:'新品"开箱"第一口', desc:'手机俯拍，新品摆盘→切开→蘸酱→第一口特写→表情反馈。每次上新都可复刻。', script:'瀚爵士7月新品[菜名]！第一口就封神了🔥 #瀚爵士新品 #西餐', shots:'俯拍为主 / 切割瞬间 / 酱汁流动特写' },
+  { tag:'xhs', type:'vibe', title:'情侣/闺蜜"约会套餐"沉浸式体验', desc:'手机放对面用支架，记录两人用餐全过程。碰杯→互喂→烛光→环境全景。', script:'和喜欢的人来瀚爵士，连空气都是甜的🥂 #约会餐厅 #瀚爵士西餐厅', shots:'支架固定 / 碰杯特写 / 环境氛围' },
+  { tag:'both', type:'vibe', title:'"一镜到底"餐厅环境巡游', desc:'手持慢走，门口→大厅→卡座→包间→窗景。无需出镜无需旁白，纯视觉内容。', script:'走进瀚爵士的30秒，治愈了我一周的疲惫 #氛围感餐厅 #瀚爵士', shots:'手持慢走 / 一镜到底 / 灯光氛围' },
+  { tag:'xhs', type:'product', title:'"服务员不会告诉你"隐藏吃法', desc:'手机近景+旁白，展示菜单上没有的隐藏搭配。服务员神秘表情→隐藏搭配制作→成品。', script:'瀚爵士员工才知道的隐藏吃法！这样点单好吃10倍🤫', shots:'近景+旁白 / 菜单特写 / 制作过程' },
+  { tag:'both', type:'product', title:'套餐"拆解"性价比分析', desc:'手机俯拍，把套餐每道菜单独展示，最后算账。单点价格对比套餐价格。', script:'瀚爵士这个双人套餐，拆开单点要XX元，套餐只要XX！#薅羊毛', shots:'俯拍逐道拆解 / 价格对比 / 算账环节' },
+  { tag:'both', type:'vibe', title:'节日/生日"仪式感"惊喜服务', desc:'为过生日顾客准备惊喜（需征得同意）。提前布置→送蛋糕→唱生日歌→顾客感动。', script:'在瀚爵士过生日，仪式感直接拉满！🎂 #生日餐厅 #瀚爵士', shots:'布置过程 / 送蛋糕瞬间 / 顾客反应' },
+  { tag:'douyin', type:'brand', title:'老板/店员"一天Vlog"', desc:'第一人称记录从开门到打烊。开灯→擦桌→备菜→迎客→忙碌→下班。', script:'瀚爵士店员的一天：早上9点到晚上10点，看完你还想干餐饮吗？', shots:'第一人称 / 全程跟拍 / 真实记录' },
+  { tag:'douyin', type:'product', title:'酱汁/汤品"制作全流程"ASMR', desc:'手机固定，收环境音无BGM。食材入锅→搅拌→冒泡→淋在菜品上→成品。', script:'瀚爵士的秘制黑椒汁，熬了8小时的声音是这样的🔊 #ASMR #西餐', shots:'固定机位 / 纯环境音 / 无BGM' },
+  { tag:'both', type:'brand', title:'顾客真实"表情包"反馈', desc:'手机抓拍顾客吃到第一口的表情（征得同意/可打码）。上桌→期待→第一口→惊喜。', script:'在瀚爵士吃到这个表情，我们就知道稳了😋 #真实反馈', shots:'抓拍第一口 / 表情特写 / 可打码' },
+  { tag:'xhs', type:'product', title:'"第一次来瀚爵士怎么点"新手攻略', desc:'手持+旁白，模拟第一次来的顾客视角。门口→入座→看菜单→纠结→推荐→上菜。', script:'第一次来瀚爵士别慌！收好这份小白点单攻略✅ #瀚爵士 #西餐攻略', shots:'手持+旁白 / 顾客视角 / 菜单展示' },
+  { tag:'both', type:'vibe', title:'节日限定氛围短片', desc:'手机记录节日装饰布置+最终效果+顾客反应。装饰细节→灯光→餐桌→节日菜品。', script:'瀚爵士[圣诞/情人节/七夕]限定！提前一周就订满了🎄', shots:'装饰过程 / 氛围展示 / 节日菜品' },
+];
+
+const TAG_MAP = {
+  'douyin': { label:'抖音', cls:'tag-douyin' },
+  'xhs': { label:'小红书', cls:'tag-xhs' },
+  'both': { label:'双平台', cls:'tag-both' },
+};
+const TYPE_MAP = {
+  'product': '产品推广',
+  'brand': '品牌人设',
+  'vibe': '氛围种草',
+};
+
+let currentFilter = 'all';
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  const filtered = TOPICS.filter(t => {
+    if (currentFilter === 'all') return true;
+    if (['douyin','xhs','both'].includes(currentFilter)) return t.tag === currentFilter;
+    return t.type === currentFilter;
+  });
+  filtered.forEach((topic, i) => {
+    const realIndex = TOPICS.indexOf(topic);
+    const used = appData.usedTopics.includes(realIndex);
+    const tagInfo = TAG_MAP[topic.tag];
+    const div = document.createElement('div');
+    div.className = 'topic-card';
+    div.style.opacity = used ? '0.5' : '1';
+    div.innerHTML = `
+      <div>
+        <span class="topic-tag ${tagInfo.cls}">${tagInfo.label}</span>
+        <span class="topic-tag" style="background:var(--card);color:var(--text-dim);border:1px solid var(--border);">${TYPE_MAP[topic.type]}</span>
+        ${used ? '<span class="topic-tag" style="background:rgba(78,204,163,0.15);color:var(--green);border:1px solid rgba(78,204,163,0.3);">✓ 已用</span>' : ''}
+      </div>
+      <div class="topic-title">${topic.title}</div>
+      <div class="topic-desc">${topic.desc}</div>
+      <div class="topic-script">📝 ${topic.script}</div>
+      <div class="topic-shots"><b>拍摄要点：</b>${topic.shots}</div>
+      <button class="btn ${used ? 'btn-ghost' : 'btn-primary'} btn-small" style="margin-top:10px;" onclick="toggleUsedTopic(${realIndex})">
+        ${used ? '取消标记' : '标记为已用'}
+      </button>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function toggleUsedTopic(i) {
+  const idx = appData.usedTopics.indexOf(i);
+  if (idx > -1) appData.usedTopics.splice(idx, 1);
+  else appData.usedTopics.push(i);
+  saveData(appData);
+  renderTopics();
+  showToast(idx > -1 ? '已取消标记' : '✅ 标记为已用');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    renderTopics();
+  });
+});
+
+// ============ 每日灵感 ============
+const INSPIRES = [
+  {
+    title:'🎵 用"声音"做差异化',
+    body:'西餐品类视觉同质化严重，但"声音"是被忽略的流量入口。铁板滋滋声、切牛排声、倒酒声、咖啡萃取声——这些ASMR元素在抖音有稳定受众。',
+    formula:'拍摄思路：手机固定 + 纯环境音 + 无BGM + 字幕解说。一条视频只突出一个声音。',
+  },
+  {
+    title:'👀 "反常识"开头制造悬念',
+    body:'抖音爆款开头20%用了反常识。比如"这家西餐厅老板不爱吃牛排""人均80吃出米其林质感""这家店把后厨装了监控直播"。',
+    formula:'公式：[反常识陈述] + [悬念留白] + [3秒内给画面]',
+  },
+  {
+    title:'💰 "价格锚点"制造反差',
+    body:'用户对价格极度敏感。展示单点总价 vs 套餐价、展示高端餐厅人均 vs 瀚爵士人均，用数字反差激发到店欲望。',
+    formula:'标题：人均XX吃出XX质感 / 拆开单点要XX元套餐只要XX',
+  },
+  {
+    title:'🥰 "情绪价值"比菜品本身重要',
+    body:'2026年趋势：用户不只为一顿饭买单，更为氛围、仪式感、社交货币买单。拍"约会""生日""纪念日"场景，比拍菜品更容易传播。',
+    formula:'内容核心：场景 > 菜品。先营造氛围，再展示产品。',
+  },
+  {
+    title:'🔍 小红书"搜索流量"是长期资产',
+    body:'小红书60%流量来自搜索。布局关键词："城市+西餐厅推荐""约会餐厅""生日餐厅""纪念日餐厅"。标题必须包含用户会搜的词。',
+    formula:'标题公式：[人群]+[场景]+[结果]，如"情侣约会来这家西餐厅，对象感动到哭"',
+  },
+  {
+    title:'📱 "真实感"压倒"精致感"',
+    body:'过度滤镜/摆拍完播率持续下降，真实记录型内容上升。手机直出、轻微调色、保留环境瑕疵，反而更受欢迎。',
+    formula:'拍摄原则：真实 > 精致。不用过度滤镜，保留食物真实色泽。',
+  },
+  {
+    title:'🎬 前3秒决定完播率',
+    body:'抖音算法核心是完播率，而完播率由前3秒决定。最好的开头：直接展示结果（牛排上桌瞬间）或制造冲突（人均80挑战吃撑）。',
+    formula:'前3秒法则：结果先行 / 冲突先行 / 悬念先行，绝不要用"大家好"开头。',
+  },
+  {
+    title:'🏷️ "标签思维"提升搜索曝光',
+    body:'抖音和小红书的标签是算法匹配的关键。必带标签结构：#城市名 + #品类 + #利益点 + #品牌词。如#杭州西餐厅 #约会餐厅 #人均80 #瀚爵士。',
+    formula:'标签公式：#城市+品类+利益点+品牌，每条4-6个标签。',
+  },
+  {
+    title:'🔄 "系列化"内容培养用户习惯',
+    body:'单条爆款不如系列内容。建议做固定栏目：#瀚爵士主厨日记 #瀚爵士隐藏吃法 #瀚爵士后厨公开。让用户有预期，培养追更习惯。',
+    formula:'策略：选1-2个固定栏目，每周固定时间发布，持续3个月以上。',
+  },
+  {
+    title:'📍 "门店定位"是免费的到店转化',
+    body:'每次发布必带门店定位。抖音生活服务数据显示，带定位的内容到店转化率比不带定位的高3倍以上。多门店要选主推门店。',
+    formula:'发布检查：定位 ✅ + 团购链接 ✅ + 话题标签 ✅',
+  },
+  {
+    title:'🎁 "限时福利"制造紧迫感',
+    body:'限时活动内容天然有传播力。"本周限定""前50名赠XX""节日特供"——用时间限制激发即时行动。',
+    formula:'文案模板：[时间限制]+[稀缺名额]+[具体福利]+[行动引导]',
+  },
+  {
+    title:'👨‍🍳 "人设"是最大的差异化壁垒',
+    body:'菜品可以被模仿，但人设不能。打造一个"较真的主厨""爱讲段子的老板""专业品酒师服务员"人设，让用户记住"人"而非"店"。',
+    formula:'人设三要素：固定形象 + 固定口头禅 + 固定内容类型',
+  },
+  {
+    title:'📊 "数据复盘"是持续优化的关键',
+    body:'每条内容发布后48小时记录数据：播放量、完播率、点赞率、评论关键词。找出规律：哪类开头完播率高、哪类内容评论多、哪个时段播放好。',
+    formula:'复盘四问：开头抓人吗？完播率多少？评论区在说什么？下次怎么改？',
+  },
+  {
+    title:'🌙 "深夜放毒"是天然流量窗口',
+    body:'21:00-24:00是美食内容流量高峰。牛排、芝士、甜品等高热量食物在深夜时段完播率和互动率显著高于白天。',
+    formula:'发布策略：高食欲内容安排在21:00后发布，搭配"深夜放毒"标签。',
+  },
+];
+
+function renderInspire() {
+  const idx = appData.inspireIndex % INSPIRES.length;
+  const item = INSPIRES[idx];
+  document.getElementById('inspireContent').innerHTML = `
+    <div class="inspire-card">
+      <h4>${item.title}</h4>
+      <p>${item.body}</p>
+      <div class="formula">${item.formula}</div>
+    </div>
+  `;
+}
+
+function nextInspire() {
+  appData.inspireIndex++;
+  saveData(appData);
+  renderInspire();
+}
+
+// 标题文案模板
+const FORMULAS = [
+  { name:'品质信任型（适合牛排/食材）', text:'这口"鲜"，我们争分夺秒了X小时。不是所有的XX，都敢把"XX"写在菜单前面。每天X点，是一场关于"鲜"的接力赛。' },
+  { name:'食欲种草型（适合单品推广）', text:'终于明白XX为什么为了这口XX甘愿XX了！推荐点单：❶ ❷ ❸（每条带口感描述）。人均¥XX起，快艾特那个请你吃第一口XX的人！' },
+  { name:'数字悬念型（适合活动促销）', text:'[城市名]这家西餐厅，[数字]元竟然能吃[XX]道菜！/[数字]年开了[数字]家店，秘密藏在后厨！' },
+  { name:'共情走心型（适合品牌建设）', text:'这顿饭，我想请客，请那个"总说随便"的你。在这个什么都讲究"快"的时代，我愿意为你花X小时……最好的关系，不过就是——桌上有肉，身边有你。' },
+  { name:'人群场景型（小红书种草）', text:'情侣第一次约会来这家西餐厅，对象感动到哭 / 人均80吃出米其林质感，这家西餐厅藏太深了' },
+  { name:'攻略实用型（小红书引流）', text:'瀚爵士西餐厅点单攻略！这5道菜不点等于白来 / 第一次来瀚爵士别慌！收好这份小白点单攻略' },
+];
+
+function renderFormulas() {
+  const list = document.getElementById('formulaList');
+  list.innerHTML = '';
+  FORMULAS.forEach(f => {
+    const div = document.createElement('div');
+    div.className = 'inspire-card';
+    div.innerHTML = `<h4>${f.name}</h4><div class="formula">${f.text}</div>`;
+    list.appendChild(div);
+  });
+}
+
+// ============ 内容复盘 ============
+function renderReviews() {
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  if (appData.reviews.length === 0) {
+    list.innerHTML = '<div class="empty">还没有复盘记录，发布第一条内容后开始记录吧 📝</div>';
+    return;
+  }
+  const sorted = [...appData.reviews].reverse();
+  sorted.forEach(r => {
+    const scoreCls = r.score === '好' ? 'score-good' : r.score === '中' ? 'score-mid' : 'score-bad';
+    const div = document.createElement('div');
+    div.className = 'review-item';
+    div.innerHTML = `
+      <div class="review-item-header">
+        <div class="review-item-title">${r.title}</div>
+        <span class="review-score ${scoreCls}">${r.score}</span>
+      </div>
+      <div class="review-item-date">${r.date} · ${r.platform} · ${r.type}</div>
+      <div class="review-item-body" style="margin-top:8px;">
+        ${r.views ? `<p><span class="label">📊 数据：</span>播放 ${r.views} / 点赞 ${r.likes}</p>` : ''}
+        ${r.good ? `<p><span class="label">✅ 做得好：</span>${r.good}</p>` : ''}
+        ${r.improve ? `<p><span class="label">⚠️ 待优化：</span>${r.improve}</p>` : ''}
+        ${r.next ? `<p><span class="label">🔄 下次方向：</span>${r.next}</p>` : ''}
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function addReview() {
+  const title = document.getElementById('rvTitle').value.trim();
+  if (!title) { showToast('请填写内容标题', 'warn'); return; }
+  const review = {
+    id: Date.now(),
+    date: getToday(),
+    title,
+    platform: document.getElementById('rvPlatform').value,
+    type: document.getElementById('rvType').value,
+    views: document.getElementById('rvViews').value,
+    likes: document.getElementById('rvLikes').value,
+    score: document.getElementById('rvScore').value,
+    good: document.getElementById('rvGood').value.trim(),
+    improve: document.getElementById('rvImprove').value.trim(),
+    next: document.getElementById('rvNext').value.trim(),
+  };
+  appData.reviews.push(review);
+  saveData(appData);
+  // 清空表单
+  ['rvTitle','rvViews','rvLikes','rvGood','rvImprove','rvNext'].forEach(id => document.getElementById(id).value = '');
+  renderReviews();
+  showToast('✅ 复盘已保存');
+}
+
+// ============ 拍摄工具 ============
+const SHOOT_TIPS = [
+  { icon:'📱', title:'画幅', text:'9:16竖屏 / 1080P / 60帧' },
+  { icon:'💡', title:'光线', text:'补光灯正面打光，拒绝顶光' },
+  { icon:'🎙️', title:'收音', text:'领夹麦必备，人声清晰>画面好看' },
+  { icon:'🎨', title:'背景', text:'干净桌面、纯色餐布、木质托盘' },
+  { icon:'⏱️', title:'镜头时长', text:'每个镜头3-5秒，节奏紧凑' },
+  { icon:'🎥', title:'运镜', text:'慢推、慢拉、旋转，动作要慢要稳' },
+  { icon:'🌈', title:'滤镜', text:'强度30-50%，保留真实色泽' },
+  { icon:'🎵', title:'配乐', text:'轻快纯音乐，音量20-30%' },
+  { icon:'📍', title:'发布', text:'必带门店定位 + 话题标签' },
+];
+
+function renderShootTips() {
+  const grid = document.getElementById('shootTips');
+  grid.innerHTML = '';
+  SHOOT_TIPS.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'stat-card';
+    div.style.textAlign = 'left';
+    div.innerHTML = `<div style="font-size:24px;margin-bottom:6px;">${t.icon}</div><div style="font-weight:700;font-size:15px;">${t.title}</div><div style="font-size:13px;color:var(--text-dim);margin-top:4px;">${t.text}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+const SCRIPT_TEMPLATES = [
+  {
+    name:'模板A · 产品推广短片（15-20秒）',
+    steps:[
+      { time:'0-3秒', desc:'结果先行：直接展示成品最诱人的一帧（牛排切开、芝士拉丝）' },
+      { time:'3-8秒', desc:'制作过程：关键2-3个镜头，快节奏拼接' },
+      { time:'8-15秒', desc:'食欲展示：特写+动态+声音，刺激感官' },
+      { time:'15-20秒', desc:'CTA引导：门店定位+团购链接+"艾特TA请你吃"' },
+    ],
+  },
+  {
+    name:'模板B · 氛围种草短片（20-30秒）',
+    steps:[
+      { time:'0-5秒', desc:'环境定调：门口/灯光/窗景，配氛围BGM' },
+      { time:'5-15秒', desc:'场景展示：桌面布置、餐具细节、烛光/窗景' },
+      { time:'15-25秒', desc:'人物互动：碰杯、用餐、笑容（不需露脸可拍手部）' },
+      { time:'25-30秒', desc:'收尾：品牌Logo+定位+"等你来打卡"' },
+    ],
+  },
+  {
+    name:'模板C · 后厨/人设短片（30-45秒）',
+    steps:[
+      { time:'0-5秒', desc:'悬念开头："敢不敢看看XX西餐厅的后厨？"' },
+      { time:'5-20秒', desc:'过程展示：备菜→烹饪→出餐，强调干净/专业' },
+      { time:'20-35秒', desc:'人物特写：主厨手部、专注表情、关键动作' },
+      { time:'35-45秒', desc:'价值输出：一句话总结品牌理念+定位+CTA' },
+    ],
+  },
+];
+
+function renderScriptTemplates() {
+  const container = document.getElementById('scriptTemplates');
+  container.innerHTML = '';
+  SCRIPT_TEMPLATES.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'script-template';
+    div.innerHTML = `<h4>${t.name}</h4>` + t.steps.map((s, i) => `
+      <div class="script-step">
+        <div class="step-num">${i+1}</div>
+        <div class="step-content"><b>${s.time}</b> · ${s.desc}</div>
+      </div>
+    `).join('');
+    container.appendChild(div);
+  });
+}
+
+const SHOOT_CHECKLIST = [
+  '手机镜头用眼镜布擦干净',
+  '手机存储空间充足（至少留5GB）',
+  '补光灯电量充足 / 位置就位',
+  '领夹麦已连接 / 测试收音正常',
+  '拍摄场景桌面清理干净',
+  '菜品已备好 / 摆盘确认',
+  '关闭手机通知（勿扰模式）',
+  '准备稳定器或手机支架',
+  '确认拍摄角度（俯拍/侧拍/近景）',
+  'BGM已选好 / 备用音乐就绪',
+];
+
+function renderChecklist() {
+  const list = document.getElementById('shootChecklist');
+  list.innerHTML = '';
+  SHOOT_CHECKLIST.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'checklist-item';
+    div.innerHTML = `<div class="dot"></div><div>${item}</div>`;
+    list.appendChild(div);
+  });
+}
+
+const SCHEDULE = [
+  { time:'10:30 - 13:00', type:'午餐引流', content:'工作日套餐、午市特惠、快速出餐展示' },
+  { time:'16:30 - 18:00', content:'新品预告、活动预热、氛围铺垫' },
+  { time:'18:00 - 21:00', type:'晚餐种草', content:'约会场景、用餐氛围、招牌菜展示（黄金时段）' },
+  { time:'21:00 - 24:00', type:'深夜放毒', content:'高食欲内容、牛排/芝士/甜品，搭配深夜标签' },
+];
+
+function renderSchedule() {
+  const container = document.getElementById('publishSchedule');
+  container.innerHTML = '';
+  SCHEDULE.forEach(s => {
+    const div = document.createElement('div');
+    div.className = 'checklist-item';
+    div.innerHTML = `<div class="dot"></div><div><b>${s.time}</b>${s.type ? ` · ${s.type}` : ''} — ${s.content}</div>`;
+    container.appendChild(div);
+  });
+}
+
+// ============ Toast ============
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  if (type === 'warn') toast.style.background = 'var(--primary)';
+  else toast.style.background = 'var(--green)';
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ============ 初始渲染 ============
+renderTasks();
+renderTopics();
+renderInspire();
+renderFormulas();
+renderReviews();
+renderShootTips();
+renderScriptTemplates();
+renderChecklist();
+renderSchedule();
+</script>
+
+</body>
+</html>
