@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4a7c2c">
+<title>植物小卫士 · 作业大作战</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234a7c2c'/%3E%3Ctext y='.9em' font-size='60' x='50%' text-anchor='middle'%3E🌻%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --green-dark: #3a6b1f;
+    --green: #4a7c2c;
+    --green-light: #6fb04a;
+    --green-soft: #e8f5d8;
+    --sun: #ffc107;
+    --sun-dark: #f9a825;
+    --sun-soft: #fff8e1;
+    --sky: #7ec8e3;
+    --sky-light: #b3e0f2;
+    --soil: #8d6e3a;
+    --soil-dark: #6d552a;
+    --danger: #e53935;
+    --danger-soft: #ffebee;
+    --bg: #f0f7e8;
+    --surface: #ffffff;
+    --text: #2d3a1a;
+    --text-dim: #5a6b45;
+    --text-muted: #9aab85;
+    --border: #d4e6c4;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 4px 16px rgba(74, 124, 44, 0.1);
+    --shadow-hover: 0 6px 24px rgba(74, 124, 44, 0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ===== 顶部状态栏 ===== */
+  .header {
+    background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    padding: 16px 20px;
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(74, 124, 44, 0.3);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .header-title {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-date { font-size: 12px; opacity: 0.85; }
+  .reset-btn {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.3); }
+
+  /* 资源条 */
+  .resources {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .res-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.15);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+  }
+  .res-item .res-icon { font-size: 18px; }
+  .res-item .res-val { font-size: 16px; }
+
+  /* ===== 花园战场 ===== */
+  .garden {
+    background: linear-gradient(180deg, var(--sky-light) 0%, var(--sky) 30%, var(--green-soft) 60%, var(--soil) 100%);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin: 16px;
+    position: relative;
+    overflow: hidden;
+    min-height: 180px;
+    box-shadow: var(--shadow);
+  }
+  .garden-sky {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, var(--sky-light), transparent);
+  }
+  .garden-soil {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 35%;
+    background: linear-gradient(180deg, transparent, var(--soil-dark));
+    opacity: 0.6;
+  }
+  .garden-status {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 8px 0;
+  }
+  .garden-status-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    background: rgba(0,0,0,0.2);
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 16px;
+  }
+  .plants-row {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    position: relative;
+    z-index: 2;
+    min-height: 80px;
+    align-items: flex-end;
+  }
+  .plant {
+    font-size: 42px;
+    text-align: center;
+    transition: all 0.3s;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+    animation: plantSway 3s ease-in-out infinite;
+  }
+  .plant.eaten {
+    animation: eatenShake 0.5s;
+    opacity: 0.3;
+    filter: grayscale(1) drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+  }
+  @keyframes plantSway {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+  @keyframes eatenShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px) rotate(-5deg); }
+    75% { transform: translateX(8px) rotate(5deg); }
+  }
+  .plant-slot {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 4px solid var(--soil-dark);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+  }
+  .plant-slot.empty::after {
+    content: '🥀';
+    font-size: 32px;
+    opacity: 0.4;
+  }
+
+  /* 僵尸 */
+  .zombie {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 48px;
+    z-index: 3;
+    transition: all 0.5s;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.3));
+  }
+  .zombie.attacking { animation: zombieAttack 0.8s ease-in-out; }
+  .zombie.defeated {
+    opacity: 0;
+    transform: translateY(20px) rotate(90deg);
+  }
+  @keyframes zombieAttack {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(-20px); }
+  }
+
+  /* ===== 进度条 ===== */
+  .progress-section {
+    margin: 0 16px 16px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .progress-bar {
+    height: 12px;
+    background: var(--green-soft);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-light), var(--green));
+    border-radius: 6px;
+    transition: width 0.5s ease;
+    position: relative;
+  }
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* ===== 任务列表 ===== */
+  .main-content {
+    padding: 0 16px 80px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .section-title .badge {
+    font-size: 12px;
+    background: var(--green-soft);
+    color: var(--green-dark);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+
+  .task-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .task-card:hover { border-color: var(--green-light); box-shadow: var(--shadow-hover); }
+  .task-card.done {
+    background: var(--green-soft);
+    border-color: var(--green-light);
+  }
+  .task-card.done .task-name { color: var(--text-muted); text-decoration: line-through; }
+
+  .task-check {
+    width: 28px;
+    height: 28px;
+    border: 2.5px solid var(--green-light);
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    font-size: 16px;
+    color: transparent;
+    font-weight: 700;
+  }
+  .task-card.done .task-check {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .task-info { flex: 1; }
+  .task-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .task-meta { font-size: 12px; color: var(--text-muted); }
+  .task-reward {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--sun-dark);
+    background: var(--sun-soft);
+    padding: 4px 10px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* ===== 底部导航 ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0;
+    z-index: 100;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: color 0.2s;
+  }
+  .nav-btn .nav-icon { font-size: 22px; }
+  .nav-btn.active { color: var(--green-dark); }
+
+  /* ===== 面板 ===== */
+  .panel { display: none; animation: fadeIn 0.3s; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 商店 ===== */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .shop-card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    text-align: center;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .shop-card:hover { border-color: var(--green-light); }
+  .shop-emoji { font-size: 48px; margin-bottom: 8px; }
+  .shop-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .shop-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+  .shop-cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sun-dark);
+    margin-bottom: 10px;
+  }
+  .shop-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .shop-btn.unlockable {
+    background: linear-gradient(135deg, var(--green-light), var(--green));
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(74,124,44,0.3);
+  }
+  .shop-btn.unlockable:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(74,124,44,0.4); }
+  .shop-btn.locked {
+    background: var(--border);
+    color: var(--text-muted);
+    cursor: not-allowed;
+  }
+  .shop-btn.owned {
+    background: var(--green-soft);
+    color: var(--green-dark);
+    cursor: default;
+  }
+
+  /* ===== 等级条 ===== */
+  .level-bar {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .level-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .level-num {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--green-dark);
+  }
+  .level-num .lv-badge {
+    background: linear-gradient(135deg, var(--sun), var(--sun-dark));
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .level-xp { font-size: 13px; color: var(--text-dim); font-weight: 600; }
+  .xp-bar {
+    height: 10px;
+    background: var(--green-soft);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sun), var(--sun-dark));
+    border-radius: 5px;
+    transition: width 0.5s;
+  }
+
+  /* ===== 成就 ===== */
+  .achievement {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+  .achievement.unlocked { border-color: var(--sun); background: var(--sun-soft); }
+  .ach-icon { font-size: 36px; flex-shrink: 0; }
+  .ach-info { flex: 1; }
+  .ach-name { font-size: 15px; font-weight: 700; }
+  .ach-desc { font-size: 12px; color: var(--text-muted); }
+  .ach-status {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+  .ach-status.done { background: var(--green-soft); color: var(--green-dark); }
+  .ach-status.locked { background: var(--border); color: var(--text-muted); }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--green-dark);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 999;
+    transition: transform 0.3s;
+    box-shadow: 0 4px 20px rgba(74,124,44,0.4);
+    text-align: center;
+    max-width: 90%;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.reward { background: linear-gradient(135deg, var(--sun), var(--sun-dark)); }
+  .toast.danger { background: var(--danger); }
+
+  /* ===== 添加任务 ===== */
+  .add-task-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .add-task-bar input {
+    flex: 1;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+  }
+  .add-task-bar input:focus { border-color: var(--green-light); }
+  .btn-add {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .btn-delete:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* 周历 */
+  .week-calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface);
+    border: 2px solid var(--border);
+  }
+  .day-cell .day-label { font-size: 10px; color: var(--text-muted); }
+  .day-cell .day-emoji { font-size: 18px; }
+  .day-cell.all-done { background: var(--green-soft); border-color: var(--green-light); }
+  .day-cell.partial { background: var(--sun-soft); border-color: var(--sun); }
+  .day-cell.missed { background: var(--danger-soft); border-color: var(--danger); }
+  .day-cell.today { border-color: var(--green); border-width: 3px; }
+
+  .empty { text-align: center; padding: 30px 20px; color: var(--text-muted); font-size: 14px; }
+  .bottom-pad { height: 20px; }
+</style>
+</head>
+<body>
+
+<!-- 顶部状态栏 -->
+<header class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-title">🌻 植物小卫士</div>
+      <div class="header-date" id="todayDate">作业大作战</div>
+    </div>
+    <button class="reset-btn" onclick="resetToday()">🔄 重置</button>
+  </div>
+  <div class="resources">
+    <div class="res-item"><span class="res-icon">☀️</span><span class="res-val" id="sunCount">0</span></div>
+    <div class="res-item"><span class="res-icon">💩</span><span class="res-val" id="fertilizerCount">0</span></div>
+    <div class="res-item"><span class="res-icon">⭐</span><span class="res-val" id="levelDisplay">1</span></div>
+    <div class="res-item"><span class="res-icon">🌱</span><span class="res-val" id="plantCount">1</span></div>
+  </div>
+</header>
+
+<!-- 主内容 -->
+<div class="main-content">
+
+  <!-- ===== 首页：花园+任务 ===== -->
+  <section class="panel active" id="panel-home">
+    <!-- 花园战场 -->
+    <div class="garden">
+      <div class="garden-sky"></div>
+      <div class="garden-soil"></div>
+      <div class="garden-status">
+        <div class="garden-status-text" id="gardenStatus">🌻 完成作业保护你的植物！</div>
+      </div>
+      <div class="plants-row" id="plantsRow"></div>
+      <div class="zombie" id="zombieEl">🧟</div>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>今日作业进度</span>
+        <span id="progressText">0/9</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- 任务列表 -->
+    <div class="section-title">📝 今日作业 <span class="badge" id="taskBadge">0/9</span></div>
+    <div id="taskList"></div>
+    <div class="add-task-bar">
+      <input type="text" id="newTaskInput" placeholder="添加额外任务...">
+      <button class="btn-add" onclick="addTask()">+</button>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </section>
+
+  <!-- ===== 商店 ===== -->
+  <section class="panel" id="panel-shop">
+    <div class="level-bar">
+      <div class="level-row">
+        <div class="level-num"><span class="lv-badge" id="lvBadge">Lv.1</span><span>小苗守护者</span></div>
+        <div class="level-xp" id="xpText">0/100 XP</div>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="section-title">🛒 植物商店 <span class="badge">用阳光解锁</span></div>
+    <div class="shop-grid" id="shopGrid"></div>
+
+    <div class="section-title" style="margin-top:20px;">💩 肥料仓库 <span class="badge" id="fertBadge">0包</span></div>
+    <div class="card" style="background:var(--surface);border-radius:var(--radius-sm);padding:16px;box-shadow:var(--shadow);">
+      <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">每包肥料可以让植物立刻长大一阶段，或复活一株被吃掉的植物。</p>
+      <button class="shop-btn unlockable" style="width:100%;" onclick="useFertilizer()">💩 使用肥料（复活/催熟1株植物）</button>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </section>
+
+  <!-- ===== 成就 ===== -->
+  <section class="panel" id="panel-achieve">
+    <div class="section-title">🏆 成就墙</div>
+    <div id="achieveList"></div>
+
+    <div class="section-title" style="margin-top:20px;">📅 本周战况</div>
+    <div class="week-calendar" id="weekCalendar"></div>
+    <div style="display:flex;gap:12px;font-size:12px;color:var(--text-dim);flex-wrap:wrap;">
+      <span>🟢 全部完成</span>
+      <span>🟡 部分完成</span>
+      <span>🔴 有僵尸入侵</span>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </section>
+
+</div>
+
+<!-- 底部导航 -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-panel="home">
+    <span class="nav-icon">🏡</span>
+    <span>花园</span>
+  </button>
+  <button class="nav-btn" data-panel="shop">
+    <span class="nav-icon">🛒</span>
+    <span>商店</span>
+  </button>
+  <button class="nav-btn" data-panel="achieve">
+    <span class="nav-icon">🏆</span>
+    <span>成就</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 数据 ============
+const STORE_KEY = 'pvz_homework_v1';
+function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; } }
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function getDefaultTasks() {
+  return [
+    { id: 't1', name: '舒尔特方格 2张', meta: '专注力训练', done: false, reward: 10 },
+    { id: 't2', name: '语文背诵 1篇', meta: '课文背诵', done: false, reward: 10 },
+    { id: 't3', name: '语文特色作业', meta: '创意写作', done: false, reward: 10 },
+    { id: 't4', name: '语文练字 2面', meta: '硬笔书法', done: false, reward: 10 },
+    { id: 't5', name: '数学每日一练', meta: '计算+应用', done: false, reward: 10 },
+    { id: 't6', name: '英文每日默写 26个单词', meta: '三年级词汇', done: false, reward: 10 },
+    { id: 't7', name: '英文晨读晚默', meta: '朗读+默写', done: false, reward: 10 },
+    { id: 't8', name: '滑板练习 30分钟', meta: '运动打卡', done: false, reward: 10 },
+    { id: 't9', name: '暑期作业 语数英各1篇', meta: '暑假学校作业', done: false, reward: 15 },
+    { id: 't10', name: '阅读课外书 30分钟', meta: '自主阅读', done: false, reward: 10 },
+  ];
+}
+
+// 植物图鉴（可解锁）
+const PLANTS = [
+  { id: 'sunflower', emoji: '🌻', name: '向日葵', cost: 0, desc: '初始植物，每天产阳光' },
+  { id: 'peashooter', emoji: '🟢', name: '豌豆射手', cost: 50, desc: '基础攻击，保护花园' },
+  { id: 'wallnut', emoji: '🥜', name: '坚果墙', cost: 80, desc: '坚固防御，抗僵尸' },
+  { id: 'cherry', emoji: '🍒', name: '樱桃炸弹', cost: 120, desc: '范围爆炸，清场' },
+  { id: 'chomper', emoji: '🌵', name: '食人花', cost: 150, desc: '一口吞掉僵尸' },
+  { id: 'snowpea', emoji: '❄️', name: '寒冰射手', cost: 175, desc: '冰冻减速僵尸' },
+  { id: 'pumpkin', emoji: '🎃', name: '南瓜罩', cost: 200, desc: '保护其他植物' },
+  { id: 'melon', emoji: '🍉', name: '西瓜投手', cost: 250, desc: '高额伤害溅射' },
+  { id: 'cactus', emoji: '🌲', name: '仙人掌', cost: 300, desc: '远程穿刺攻击' },
+  { id: 'gold', emoji: '🌟', name: '金盏花', cost: 400, desc: '产出额外阳光奖励' },
+];
+
+// 成就
+const ACHIEVEMENTS = [
+  { id: 'first_day', icon: '🌱', name: '初次播种', desc: '完成第一天的作业', check: s => s.totalDoneDays >= 1 },
+  { id: 'streak3', icon: '🔥', name: '三连守护', desc: '连续3天全部完成', check: s => s.maxStreak >= 3 },
+  { id: 'streak7', icon: '⚡', name: '一周勇士', desc: '连续7天全部完成', check: s => s.maxStreak >= 7 },
+  { id: 'streak14', icon: '💎', name: '半月英雄', desc: '连续14天全部完成', check: s => s.maxStreak >= 14 },
+  { id: 'streak30', icon: '👑', name: '满月传说', desc: '连续30天全部完成', check: s => s.maxStreak >= 30 },
+  { id: 'plants3', icon: '🌷', name: '小花园', desc: '解锁3种植物', check: s => s.unlockedPlants.length >= 3 },
+  { id: 'plants5', icon: '🌹', name: '植物收藏家', desc: '解锁5种植物', check: s => s.unlockedPlants.length >= 5 },
+  { id: 'plants10', icon: '🌸', name: '植物园长', desc: '解锁全部植物', check: s => s.unlockedPlants.length >= 10 },
+  { id: 'sun500', icon: '☀️', name: '阳光富翁', desc: '累计获得500阳光', check: s => s.totalSunEarned >= 500 },
+  { id: 'sun1000', icon: '🌞', name: '阳光大亨', desc: '累计获得1000阳光', check: s => s.totalSunEarned >= 1000 },
+  { id: 'level5', icon: '⭐', name: '小达人', desc: '达到5级', check: s => s.level >= 5 },
+  { id: 'level10', icon: '🏆', name: '守护大师', desc: '达到10级', check: s => s.level >= 10 },
+];
+
+// 等级配置：每级需要的累计XP
+const LEVEL_XP = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200, 4000, 5000, 6200, 7600, 9200, 11000];
+const LEVEL_TITLES = ['种子', '小苗守护者', '花园学徒', '植物能手', '花园骑士', '植物战士', '花园领主', '植物大师', '花园王者', '守护传说', '植物之神'];
+
+let state = load();
+if (!state.tasks) state.tasks = getDefaultTasks();
+if (!state.sun) state.sun = 0;
+if (!state.fertilizer) state.fertilizer = 0;
+if (!state.level) state.level = 1;
+if (!state.xp) state.xp = 0;
+if (!state.unlockedPlants) state.unlockedPlants = ['sunflower'];
+if (!state.activePlants) state.activePlants = ['sunflower'];
+if (!state.eatenPlants) state.eatenPlants = [];
+if (!state.dayHistory) state.dayHistory = {};
+if (!state.lastReset) state.lastReset = '';
+if (!state.totalDoneDays) state.totalDoneDays = 0;
+if (!state.totalSunEarned) state.totalSunEarned = 0;
+if (!state.maxStreak) state.maxStreak = 0;
+if (!state.currentStreak) state.currentStreak = 0;
+if (!state.zombieDefeated) state.zombieDefeated = 0;
+if (!state.zombieAttacks) state.zombieAttacks = 0;
+if (!state.unlockedAch) state.unlockedAch = [];
+
+// 日期
+function getToday() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function getTodayLabel() {
+  const d = new Date();
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  return `${d.getMonth()+1}月${d.getDate()}日 ${days[d.getDay()]}`;
+}
+
+// 每日重置
+function maybeResetDay() {
+  const today = getToday();
+  if (state.lastReset !== today) {
+    // 处理昨天：如果有未完成任务，僵尸吃植物
+    if (state.lastReset) {
+      const allDone = state.tasks.every(t => t.done);
+      if (!allDone) {
+        // 僵尸吃掉一株植物
+        if (state.activePlants.length > 0) {
+          const eaten = state.activePlants.pop();
+          state.eatenPlants.push(eaten);
+          state.zombieAttacks++;
+          state.dayHistory[state.lastReset] = { status: 'missed', done: state.tasks.filter(t=>t.done).length, total: state.tasks.length };
+        }
+        state.currentStreak = 0;
+      } else {
+        state.totalDoneDays++;
+        state.currentStreak++;
+        if (state.currentStreak > state.maxStreak) state.maxStreak = state.currentStreak;
+        // 每7天全完成奖励肥料
+        if (state.totalDoneDays % 7 === 0) {
+          state.fertilizer++;
+        }
+        state.dayHistory[state.lastReset] = { status: 'all-done', done: state.tasks.length, total: state.tasks.length };
+      }
+    }
+    // 重置任务
+    state.tasks = getDefaultTasks().map(t => {
+      const existing = state.tasks.find(et => et.id === t.id);
+      return { ...t, done: false };
+    });
+    state.lastReset = today;
+    save();
+  }
+}
+maybeResetDay();
+
+document.getElementById('todayDate').textContent = getTodayLabel() + ' · 3升4暑假';
+
+// ============ 导航 ============
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.panel).classList.add('active');
+    if (btn.dataset.panel === 'achieve') renderAchievements();
+  });
+});
+
+// ============ 渲染任务 ============
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  state.tasks.forEach((task, i) => {
+    const div = document.createElement('div');
+    div.className = 'task-card' + (task.done ? ' done' : '');
+    div.innerHTML = `
+      <div class="task-check" onclick="toggleTask(${i})">${task.done ? '✓' : ''}</div>
+      <div class="task-info">
+        <div class="task-name">${task.name}</div>
+        <div class="task-meta">${task.meta || ''}</div>
+      </div>
+      <div class="task-reward">☀️ +${task.reward || 10}</div>
+      <button class="btn-delete" onclick="deleteTask(${i})">✕</button>
+    `;
+    list.appendChild(div);
+  });
+  updateProgress();
+  updateGarden();
+  renderResources();
+}
+
+function toggleTask(i) {
+  const wasDone = state.tasks[i].done;
+  state.tasks[i].done = !wasDone;
+
+  if (!wasDone) {
+    // 完成任务获得阳光
+    const reward = state.tasks[i].reward || 10;
+    state.sun += reward;
+    state.totalSunEarned += reward;
+    state.xp += reward;
+    checkLevelUp();
+    showToast(`☀️ +${reward} 阳光！`, 'reward');
+  } else {
+    // 取消完成，扣回阳光
+    const reward = state.tasks[i].reward || 10;
+    state.sun = Math.max(0, state.sun - reward);
+    state.xp = Math.max(0, state.xp - reward);
+  }
+
+  save();
+  renderTasks();
+  checkAchievements();
+}
+
+function deleteTask(i) {
+  state.tasks.splice(i, 1);
+  save();
+  renderTasks();
+}
+
+function addTask() {
+  const input = document.getElementById('newTaskInput');
+  const name = input.value.trim();
+  if (!name) return;
+  state.tasks.push({ id: 't' + Date.now(), name, meta: '额外任务', done: false, reward: 10 });
+  save();
+  input.value = '';
+  renderTasks();
+  showToast('任务已添加');
+}
+
+document.getElementById('newTaskInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+function resetToday() {
+  state.tasks.forEach(t => t.done = false);
+  save();
+  renderTasks();
+  showToast('今日已重置');
+}
+
+function updateProgress() {
+  const done = state.tasks.filter(t => t.done).length;
+  const total = state.tasks.length;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${done}/${total}`;
+  document.getElementById('taskBadge').textContent = `${done}/${total}`;
+}
+
+// ============ 花园 ============
+function updateGarden() {
+  const done = state.tasks.filter(t => t.done).length;
+  const total = state.tasks.length;
+  const allDone = done === total && total > 0;
+  const noneDone = done === 0;
+
+  const plantsRow = document.getElementById('plantsRow');
+  plantsRow.innerHTML = '';
+
+  // 显示当前植物
+  state.activePlants.forEach((pid, i) => {
+    const plant = PLANTS.find(p => p.id === pid);
+    const slot = document.createElement('div');
+    slot.className = 'plant-slot';
+    const p = document.createElement('div');
+    p.className = 'plant';
+    p.textContent = plant ? plant.emoji : '🌱';
+    slot.appendChild(p);
+    plantsRow.appendChild(slot);
+  });
+
+  // 显示被吃掉的植物空位
+  state.eatenPlants.forEach(() => {
+    const slot = document.createElement('div');
+    slot.className = 'plant-slot empty';
+    plantsRow.appendChild(slot);
+  });
+
+  // 花园状态
+  const statusEl = document.getElementById('gardenStatus');
+  const zombieEl = document.getElementById('zombieEl');
+
+  if (allDone) {
+    statusEl.textContent = '🎉 全部完成！僵尸被击退了！';
+    statusEl.style.background = 'rgba(74,124,44,0.5)';
+    zombieEl.classList.add('defeated');
+    zombieEl.style.opacity = '0.2';
+  } else if (done > 0) {
+    statusEl.textContent = `⚔️ 已完成 ${done}/${total}，植物正在战斗！`;
+    statusEl.style.background = 'rgba(255,193,7,0.5)';
+    zombieEl.classList.remove('defeated');
+    zombieEl.style.opacity = '1';
+    zombieEl.classList.remove('attacking');
+  } else {
+    statusEl.textContent = '⚠️ 僵尸来袭！快完成作业保护植物！';
+    statusEl.style.background = 'rgba(229,57,53,0.4)';
+    zombieEl.classList.remove('defeated');
+    zombieEl.style.opacity = '1';
+  }
+}
+
+function renderResources() {
+  document.getElementById('sunCount').textContent = state.sun;
+  document.getElementById('fertilizerCount').textContent = state.fertilizer;
+  document.getElementById('levelDisplay').textContent = state.level;
+  document.getElementById('plantCount').textContent = state.activePlants.length;
+
+  document.getElementById('lvBadge').textContent = 'Lv.' + state.level;
+  const titleIdx = Math.min(state.level - 1, LEVEL_TITLES.length - 1);
+  document.querySelector('.level-num').lastElementChild.textContent = LEVEL_TITLES[titleIdx];
+
+  const currentLevelXp = LEVEL_XP[state.level - 1] || 0;
+  const nextLevelXp = LEVEL_XP[state.level] || LEVEL_XP[LEVEL_XP.length-1] + 1000;
+  const xpInLevel = state.xp - currentLevelXp;
+  const xpNeeded = nextLevelXp - currentLevelXp;
+  document.getElementById('xpText').textContent = `${xpInLevel}/${xpNeeded} XP`;
+  document.getElementById('xpFill').style.width = (xpInLevel / xpNeeded * 100) + '%';
+  document.getElementById('fertBadge').textContent = state.fertilizer + '包';
+}
+
+function checkLevelUp() {
+  while (state.level < LEVEL_XP.length && state.xp >= LEVEL_XP[state.level]) {
+    state.level++;
+    const titleIdx = Math.min(state.level - 1, LEVEL_TITLES.length - 1);
+    showToast(`⭐ 升级！Lv.${state.level} ${LEVEL_TITLES[titleIdx]}`, 'reward');
+    // 每5级奖励肥料
+    if (state.level % 5 === 0) {
+      state.fertilizer++;
+      showToast(`💩 升级奖励：1包肥料！`, 'reward');
+    }
+  }
+}
+
+// ============ 商店 ============
+function renderShop() {
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = '';
+  PLANTS.forEach(plant => {
+    const owned = state.unlockedPlants.includes(plant.id);
+    const active = state.activePlants.includes(plant.id);
+    const canAfford = state.sun >= plant.cost;
+
+    const card = document.createElement('div');
+    card.className = 'shop-card';
+
+    let btnHtml;
+    if (owned) {
+      if (active) {
+        btnHtml = `<button class="shop-btn owned">✅ 已种植</button>`;
+      } else {
+        btnHtml = `<button class="shop-btn unlockable" onclick="plantToGarden('${plant.id}')">🌱 种到花园</button>`;
+      }
+    } else {
+      btnHtml = `<button class="shop-btn ${canAfford ? 'unlockable' : 'locked'}" ${canAfford ? `onclick="buyPlant('${plant.id}')"` : 'disabled'}>☀️ ${plant.cost}</button>`;
+    }
+
+    card.innerHTML = `
+      <div class="shop-emoji">${plant.emoji}</div>
+      <div class="shop-name">${plant.name}</div>
+      <div class="shop-desc">${plant.desc}</div>
+      ${!owned ? `<div class="shop-cost">☀️ ${plant.cost} 阳光</div>` : ''}
+      ${btnHtml}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function buyPlant(id) {
+  const plant = PLANTS.find(p => p.id === id);
+  if (!plant || state.sun < plant.cost) return;
+  state.sun -= plant.cost;
+  state.unlockedPlants.push(id);
+  state.activePlants.push(id);
+  save();
+  showToast(`🎉 解锁新植物：${plant.name}！`, 'reward');
+  renderShop();
+  renderResources();
+  renderTasks();
+  checkAchievements();
+}
+
+function plantToGarden(id) {
+  if (state.activePlants.includes(id)) return;
+  if (state.eatenPlants.includes(id)) {
+    state.eatenPlants = state.eatenPlants.filter(p => p !== id);
+  }
+  state.activePlants.push(id);
+  save();
+  showToast(`🌱 ${PLANTS.find(p=>p.id===id).name} 已种回花园！`);
+  renderShop();
+  renderTasks();
+}
+
+function useFertilizer() {
+  if (state.fertilizer <= 0) {
+    showToast('没有肥料了！连续7天全完成可获得肥料', 'danger');
+    return;
+  }
+  // 优先复活被吃掉的植物
+  if (state.eatenPlants.length > 0) {
+    const revived = state.eatenPlants.pop();
+    state.activePlants.push(revived);
+    state.fertilizer--;
+    save();
+    const plant = PLANTS.find(p => p.id === revived);
+    showToast(`💩 肥料复活了 ${plant ? plant.name : '植物'}！`, 'reward');
+    renderTasks();
+    renderShop();
+  } else {
+    showToast('所有植物都健康，无需使用肥料', 'danger');
+  }
+}
+
+// ============ 成就 ============
+function renderAchievements() {
+  const list = document.getElementById('achieveList');
+  list.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach => {
+    const unlocked = state.unlockedAch.includes(ach.id);
+    const nowUnlocked = ach.check(state);
+    if (nowUnlocked && !unlocked) {
+      state.unlockedAch.push(ach.id);
+      save();
+      showToast(`🏆 成就解锁：${ach.name}！`, 'reward');
+    }
+    const div = document.createElement('div');
+    div.className = 'achievement' + (nowUnlocked ? ' unlocked' : '');
+    div.innerHTML = `
+      <div class="ach-icon" style="${nowUnlocked ? '' : 'filter:grayscale(1);opacity:0.4;'}">${ach.icon}</div>
+      <div class="ach-info">
+        <div class="ach-name">${ach.name}</div>
+        <div class="ach-desc">${ach.desc}</div>
+      </div>
+      <div class="ach-status ${nowUnlocked ? 'done' : 'locked'}">${nowUnlocked ? '✓ 已解锁' : '未解锁'}</div>
+    `;
+    list.appendChild(div);
+  });
+
+  // 周历
+  const cal = document.getElementById('weekCalendar');
+  cal.innerHTML = '';
+  const now = new Date();
+  const dayOfWeek = now.getDay() === 0 ? 7 : now.getDay();
+  const weekDays = ['一','二','三','四','五','六','日'];
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - dayOfWeek + i);
+    const key = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    const hist = state.dayHistory[key];
+    const isToday = key === getToday();
+    const cell = document.createElement('div');
+    cell.className = 'day-cell';
+    if (isToday) cell.classList.add('today');
+    if (hist) {
+      if (hist.status === 'all-done') { cell.classList.add('all-done'); }
+      else if (hist.status === 'missed') { cell.classList.add('missed'); }
+    }
+    let emoji = '⚪';
+    if (hist) {
+      if (hist.status === 'all-done') emoji = '🛡️';
+      else if (hist.status === 'missed') emoji = '🧟';
+    }
+    if (isToday) {
+      const done = state.tasks.filter(t => t.done).length;
+      const total = state.tasks.length;
+      if (done === total) emoji = '🛡️';
+      else if (done > 0) emoji = '⚔️';
+      else emoji = '🧟';
+    }
+    cell.innerHTML = `<div class="day-emoji">${emoji}</div><div class="day-label">${weekDays[i-1]}</div>`;
+    cal.appendChild(cell);
+  }
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(ach => {
+    if (!state.unlockedAch.includes(ach.id) && ach.check(state)) {
+      state.unlockedAch.push(ach.id);
+      save();
+      showToast(`🏆 成就解锁：${ach.name}！`, 'reward');
+    }
+  });
+}
+
+// ============ Toast ============
+function showToast(msg, type) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast show';
+  if (type === 'reward') toast.classList.add('reward');
+  if (type === 'danger') toast.classList.add('danger');
+  setTimeout(() => toast.classList.remove('show'), 2200);
+}
+
+// ============ 初始渲染 ============
+renderTasks();
+renderShop();
+renderResources();
+
+// 商店面板滚动时也渲染
+document.querySelector('[data-panel="shop"]').addEventListener('click', () => {
+  renderShop();
+  renderResources();
+});
+</script>
+
+</body>
+</html>
